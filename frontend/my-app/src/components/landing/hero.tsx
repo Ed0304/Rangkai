@@ -3,22 +3,25 @@
 import Link from "next/link";
 import { STUDIO_PATH } from "@/data/navigation";
 import { SITE_STRINGS } from "@/lib/site-strings";
+import type { Language } from "@/lib/studio-strings";
+import { MOCK_WORDS_BY_LANGUAGE } from "@/mocks/prediction";
 import { useLanguage } from "@/components/language-provider";
 
-const EXAMPLE_WORDS = [
-  "Saya",
-  "Makan",
-  "Belajar",
-  "Air",
-  "Maaf",
-  "Terima Kasih",
-  "Rumah",
-  "Keluarga",
-];
+// Hero example output, shown in the interface language to avoid confusion.
+const MOCK_WORD: Record<Language, string> = {
+  en: "Thank You",
+  id: "Terima Kasih",
+};
+const MOCK_CONFIDENCE = 96;
+const MOCK_MESSAGE: Record<Language, string> = {
+  en: "I eat",
+  id: "Saya makan",
+};
 
 export default function Hero() {
   const { language } = useLanguage();
   const strings = SITE_STRINGS[language].hero;
+  const exampleWords = MOCK_WORDS_BY_LANGUAGE[language];
 
   return (
     <section className="bg-gradient-to-b from-mint/70 via-cloud to-cloud">
@@ -52,37 +55,56 @@ export default function Hero() {
           </div>
         </div>
 
-        <div
-          role="img"
-          aria-label={strings.previewAria}
-          className="rounded-3xl border border-lagoon/15 bg-white p-6 shadow-lg shadow-lagoon/10"
-        >
-          <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-2xl bg-gradient-to-br from-lagoon-deep to-lagoon text-white">
-            <svg
-              aria-hidden="true"
-              className="size-10 opacity-90"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"
-              />
-            </svg>
-            <p className="text-sm font-medium">{strings.previewTitle}</p>
-            <p className="px-6 text-center text-xs text-teal-100/80">
-              {strings.previewCaption}
-            </p>
+        <div className="rounded-3xl border border-lagoon/15 bg-white p-6 shadow-lg shadow-lagoon/10">
+          <div
+            role="img"
+            aria-label={strings.previewAria}
+            className="rounded-2xl bg-gradient-to-br from-lagoon-deep to-lagoon p-5 text-white"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold tracking-wide text-teal-100/80 uppercase">
+                {SITE_STRINGS[language].nav.studio}
+              </p>
+              <p className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
+                {strings.mockBadge}
+              </p>
+            </div>
+            <div className="mt-4 rounded-xl bg-white/10 p-4 text-center">
+              <p className="text-[11px] font-medium tracking-wide text-teal-100/70 uppercase">
+                {strings.wordLabel}
+              </p>
+              <p className="mt-1 text-2xl font-bold">{MOCK_WORD[language]}</p>
+              <div className="mt-3 text-left">
+                <div className="flex items-center justify-between text-[11px] font-medium text-teal-100/80">
+                  <span>{strings.confidenceLabel}</span>
+                  <span>{MOCK_CONFIDENCE}%</span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    className="h-full rounded-full bg-white"
+                    style={{ width: `${MOCK_CONFIDENCE}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2.5">
+              <p className="flex-1 truncate text-sm text-slate-700">
+                {MOCK_MESSAGE[language]}{" "}
+                <span aria-hidden="true" className="text-slate-400">
+                  |
+                </span>
+              </p>
+              <span className="shrink-0 rounded-lg bg-lagoon px-2.5 py-1 text-[11px] font-semibold text-white">
+                {strings.mockAppend}
+              </span>
+            </div>
           </div>
           <div className="mt-5">
             <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
               {strings.vocabTitle}
             </p>
             <ul aria-label={strings.vocabTitle} className="mt-2 flex flex-wrap gap-2">
-              {EXAMPLE_WORDS.map((word) => (
+              {exampleWords.map((word) => (
                 <li
                   key={word}
                   className="rounded-full bg-mint px-3 py-1 text-xs font-medium text-lagoon-deep"

@@ -267,6 +267,24 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
         )}
       </div>
 
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+        <svg
+          aria-hidden="true"
+          className="size-3.5 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z"
+          />
+        </svg>
+        {strings.privacyNotice}
+      </p>
+
       {previewUrl !== null && (
         <div className="mt-5">
           <div className="flex items-center justify-between gap-2">

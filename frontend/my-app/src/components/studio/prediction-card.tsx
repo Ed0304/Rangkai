@@ -125,6 +125,9 @@ export default function PredictionCard({
       >
         {strings.prediction.analyze}
       </button>
+      <p className="mt-3 text-xs leading-relaxed text-slate-500">
+        {strings.prediction.analysisNote}
+      </p>
     </section>
   );
 }

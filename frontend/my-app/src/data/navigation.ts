@@ -1,4 +1,4 @@
-export type NavLabelKey = "home" | "studio" | "about" | "instructions";
+export type NavLabelKey = "home" | "studio" | "references" | "about" | "instructions";
 
 export interface NavLink {
   href: string;
@@ -10,6 +10,7 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { href: "/", labelKey: "home" },
   { href: "/studio", labelKey: "studio" },
+  { href: "/references", labelKey: "references" },
   { href: "/about", labelKey: "about" },
   { href: "/instructions", labelKey: "instructions" },
 ];

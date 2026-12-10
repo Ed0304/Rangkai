@@ -3,6 +3,8 @@ export type Language = "en" | "id";
 export interface StudioStrings {
   title: string;
   subtitle: string;
+  readinessNote: string;
+  privacyNotice: string;
   tabs: {
     webcam: string;
     upload: string;
@@ -40,6 +42,7 @@ export interface StudioStrings {
     idle: string;
     analyzing: string;
     analyze: string;
+    analysisNote: string;
     mockBadge: string;
     word: string;
     confidence: string;
@@ -61,6 +64,10 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
     title: "Translation Studio",
     subtitle:
       "Record or upload a BISINDO gesture, review the recognized word, and build your message.",
+    readinessNote:
+      "Interface preview — predictions are simulated, and this page alone cannot confirm training readiness (dataset, consent, split, evaluation).",
+    privacyNotice:
+      "Privacy: your clip stays in this browser. Analyzing runs a mock prediction for now, so no video is uploaded anywhere.",
     tabs: {
       webcam: "Webcam",
       upload: "Upload video",
@@ -99,6 +106,8 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       idle: "Record or upload a video, then press Analyze.",
       analyzing: "Analyzing video…",
       analyze: "Analyze video",
+      analysisNote:
+        "What Analyze does: in this preview it returns a random mock word and uploads nothing. When the real model lands, your clip will be sent to the server for recognition only — analyzed, then discarded — and never reused as training data without your separate, explicit consent.",
       mockBadge: "Mock prediction — the real model arrives in a later phase.",
       word: "Word",
       confidence: "Confidence",
@@ -118,6 +127,10 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
     title: "Studio Penerjemah",
     subtitle:
       "Rekam atau unggah gestur BISINDO, periksa kata yang dikenali, dan susun pesan Anda.",
+    readinessNote:
+      "Pratinjau antarmuka — prediksi masih simulasi, dan halaman ini saja tidak dapat memastikan kesiapan pelatihan (dataset, persetujuan, split, evaluasi).",
+    privacyNotice:
+      "Privasi: klip Anda tetap di peramban ini. Analisis saat ini memakai prediksi tiruan, jadi tidak ada video yang diunggah ke mana pun.",
     tabs: {
       webcam: "Kamera web",
       upload: "Unggah video",
@@ -157,6 +170,8 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       idle: "Rekam atau unggah video, lalu tekan Analisis.",
       analyzing: "Menganalisis video…",
       analyze: "Analisis video",
+      analysisNote:
+        "Fungsi Analisis: dalam pratinjau ini ia mengembalikan kata tiruan acak dan tidak mengunggah apa pun. Saat model asli hadir, klip Anda akan dikirim ke server hanya untuk pengenalan — dianalisis, lalu dibuang — dan tidak akan dipakai ulang sebagai data latih tanpa persetujuan tersendiri yang eksplisit dari Anda.",
       mockBadge: "Prediksi tiruan — model asli hadir di tahap berikutnya.",
       word: "Kata",
       confidence: "Tingkat kepercayaan",

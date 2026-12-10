@@ -9,6 +9,7 @@ export interface SiteStrings {
   nav: {
     home: string;
     studio: string;
+    references: string;
     about: string;
     instructions: string;
   };
@@ -38,8 +39,10 @@ export interface SiteStrings {
     openStudio: string;
     howItWorks: string;
     previewAria: string;
-    previewTitle: string;
-    previewCaption: string;
+    mockBadge: string;
+    wordLabel: string;
+    confidenceLabel: string;
+    mockAppend: string;
     vocabTitle: string;
     wordsLabel: string;
     interfaceLabel: string;
@@ -111,11 +114,41 @@ export interface SiteStrings {
   };
   about: {
     title: string;
+    subtitle: string;
     body: string[];
+    status: string;
+    closing: string;
   };
   instructions: {
     title: string;
-    body: string[];
+    steps: string[];
+    scopeNote: string;
+  };
+  demo: {
+    title: string;
+    subtitle: string;
+    qualityNote: string;
+    mockBadge: string;
+    start: string;
+    stop: string;
+    cameraOff: string;
+    watching: string;
+    idle: string;
+    denied: string;
+    notFound: string;
+    unsupported: string;
+    generic: string;
+    liveLabel: string;
+    privacyNotice: string;
+  };
+  references: {
+    title: string;
+    intro: string;
+    countNote: string;
+    tryInStudio: string;
+    placeholderWord: (n: number) => string;
+    comingSoon: string;
+    moreSoon: string;
   };
 }
 
@@ -123,6 +156,7 @@ const EN: SiteStrings = {
   nav: {
     home: "Home",
     studio: "Studio",
+    references: "References",
     about: "About",
     instructions: "Instructions",
   },
@@ -153,9 +187,12 @@ const EN: SiteStrings = {
       "Record a short BISINDO gesture with your webcam, review the recognized word, and build your message — a sign-based text input for more accessible digital communication.",
     openStudio: "Open Translation Studio",
     howItWorks: "How it works",
-    previewAria: "Illustration of the Translation Studio camera view",
-    previewTitle: "Camera preview",
-    previewCaption: "Your recorded gesture appears here in the Translation Studio.",
+    previewAria:
+      "Example of Translation Studio output: the word Thank You recognized at 96 percent confidence, appended to a message.",
+    mockBadge: "Example output",
+    wordLabel: "Recognized word",
+    confidenceLabel: "Confidence",
+    mockAppend: "Append",
     vocabTitle: "Example vocabulary",
     wordsLabel: "Words",
     interfaceLabel: "Interface",
@@ -194,9 +231,9 @@ const EN: SiteStrings = {
           "Check the word and its confidence, then append it to your message.",
       },
       {
-        title: "Send and save",
+        title: "Edit and finish",
         description:
-          "Copy your composed message anywhere, and keep it in your history.",
+          "Fix mistakes by removing word chips or typing in the composer, then copy your message anywhere.",
       },
     ],
     guideLink: "Read the full guide",
@@ -251,18 +288,61 @@ const EN: SiteStrings = {
       `Could not reach Express at ${url}. Is "npm run dev" running in backend/expressjs?`,
   },
   about: {
-    title: "About",
+    title: "About Rangkai",
+    subtitle: "From Sign to Text.",
     body: [
-      "Welcome to the About page! This is where you can learn more about our application, its purpose, and the team behind it. We are dedicated to providing you with the best experience possible.",
-      "Our application is designed to help you achieve your goals efficiently and effectively. We value your feedback and are constantly working to improve our services. Thank you for choosing our application!",
+      "Rangkai is an AI-powered web application that transforms supported Bahasa Isyarat Indonesia (BISINDO) hand gestures into written text in real time.",
+      "Built for everyone, Rangkai introduces an alternative way to compose digital messages through hand gestures. By leveraging Computer Vision and Deep Learning, users can perform supported gestures in front of their webcam and have them converted into editable text.",
+      "While Rangkai is designed to be accessible to everyone, we particularly aim to support the Deaf and hard-of-hearing community by providing an alternative input method that can make composing digital messages more convenient.",
+      "Beyond communication, Rangkai also hopes to encourage greater awareness and appreciation of BISINDO.",
     ],
+    status:
+      "Current status: this build is an interface preview with simulated predictions. The recognition model, dataset, consent flow, and evaluation plan are tracked separately and are not confirmed by these pages.",
+    closing: "Rangkai — Connecting gestures, creating understanding.",
   },
   instructions: {
     title: "Instructions",
-    body: [
-      "Welcome to the Instructions page! Here you will find all the necessary information and guidelines to help you navigate and use our application effectively. Please read through the instructions carefully to ensure a smooth experience.",
-      "If you have any questions or need further assistance, feel free to reach out to our support team. We are here to help you!",
+    steps: [
+      "Check Gesture references to see which isolated BISINDO words Rangkai understands.",
+      "In the Translation Studio, pick Webcam to record a gesture, or Upload video to use an MP4, WebM, or MOV clip (up to 50 MB).",
+      "Record one clear gesture — or select your file — then press Analyze video. Predictions are currently simulated, not model output.",
+      "Review the predicted word and its confidence; re-record and analyze again if it looks wrong.",
+      "Press Append to message to add the word, and edit the text freely in the message composer.",
     ],
+    scopeNote:
+      "That is the full flow in this version: on-screen buttons only, no gesture shortcuts, and no saved-message library — your composed message stays on the Studio page until you copy it.",
+  },
+  demo: {
+    title: "Preview the interface",
+    subtitle:
+      "Turn on your webcam to see how the recognition feed will look. The words are simulated on a timer — this demo cannot judge recognition quality because the model is not connected yet.",
+    qualityNote:
+      "Not a quality test: the words here are random mock words. Real recognition quality can only be judged in a small consented pilot once the model is connected.",
+    mockBadge: "Simulated demo — mock words, not model output",
+    start: "Turn webcam on",
+    stop: "Turn webcam off",
+    cameraOff: "Webcam is off",
+    watching: "Watching for gestures…",
+    idle: "Turn on the webcam to begin.",
+    denied:
+      "Camera permission was denied. Allow access in your browser, then try again.",
+    notFound: "No camera was found on this device.",
+    unsupported: "This browser does not support camera access.",
+    generic: "Could not start the camera. Please try again.",
+    liveLabel: "Live simulated predictions",
+    privacyNotice:
+      "Privacy: this preview stays in your browser and the words shown are simulated — no video is recorded or sent anywhere.",
+  },
+  references: {
+    title: "Gesture references",
+    intro:
+      "A partial preview of the words Rangkai will understand — 8 confirmed examples to try in the Translation Studio. The full 32-word illustrated dictionary is still in progress.",
+    countNote: "Showing 8 of 32 starter words",
+    tryInStudio: "Try in Studio",
+    placeholderWord: (n) => `Word ${n} of 32`,
+    comingSoon: "Confirmed with the full dictionary",
+    moreSoon:
+      "The remaining 24 words and visual signing guidance for each word ship with the full illustrated dictionary — this page does not teach the signs yet.",
   },
 };
 
@@ -270,6 +350,7 @@ const ID: SiteStrings = {
   nav: {
     home: "Beranda",
     studio: "Studio",
+    references: "Referensi",
     about: "Tentang",
     instructions: "Panduan",
   },
@@ -300,9 +381,12 @@ const ID: SiteStrings = {
       "Rekam gestur BISINDO singkat dengan kamera web Anda, periksa kata yang dikenali, dan susun pesan Anda — input teks berbasis isyarat untuk komunikasi digital yang lebih aksesibel.",
     openStudio: "Buka Studio Penerjemah",
     howItWorks: "Cara kerja",
-    previewAria: "Ilustrasi tampilan kamera Studio Penerjemah",
-    previewTitle: "Pratinjau kamera",
-    previewCaption: "Rekaman gestur Anda tampil di sini di Studio Penerjemah.",
+    previewAria:
+      "Contoh keluaran Studio Penerjemah: kata Terima Kasih dikenali dengan tingkat kepercayaan 96 persen, ditambahkan ke pesan.",
+    mockBadge: "Contoh hasil",
+    wordLabel: "Kata yang dikenali",
+    confidenceLabel: "Tingkat kepercayaan",
+    mockAppend: "Tambah",
     vocabTitle: "Contoh kosakata",
     wordsLabel: "Kata",
     interfaceLabel: "Antarmuka",
@@ -341,9 +425,9 @@ const ID: SiteStrings = {
           "Periksa kata dan tingkat kepercayaannya, lalu tambahkan ke pesan Anda.",
       },
       {
-        title: "Kirim dan simpan",
+        title: "Sunting dan selesaikan",
         description:
-          "Salin pesan tersusun Anda ke mana pun, dan simpan di riwayat Anda.",
+          "Perbaiki kesalahan dengan menghapus chip kata atau mengetik di penyusun, lalu salin pesan Anda ke mana pun.",
       },
     ],
     guideLink: "Baca panduan lengkap",
@@ -398,18 +482,61 @@ const ID: SiteStrings = {
       `Tidak dapat menjangkau Express di ${url}. Apakah "npm run dev" berjalan di backend/expressjs?`,
   },
   about: {
-    title: "Tentang",
+    title: "Tentang Rangkai",
+    subtitle: "From Sign to Text.",
     body: [
-      "Selamat datang di halaman Tentang! Di sini Anda dapat mempelajari lebih lanjut tentang aplikasi kami, tujuannya, dan tim di baliknya. Kami berdedikasi memberikan Anda pengalaman terbaik.",
-      "Aplikasi kami dirancang untuk membantu Anda mencapai tujuan secara efisien dan efektif. Kami menghargai masukan Anda dan terus berupaya meningkatkan layanan kami. Terima kasih telah memilih aplikasi kami!",
+      "Rangkai adalah aplikasi web bertenaga AI yang mengubah gestur tangan Bahasa Isyarat Indonesia (BISINDO) yang didukung menjadi teks tertulis secara real time.",
+      "Dibuat untuk semua orang, Rangkai memperkenalkan cara alternatif menyusun pesan digital melalui gestur tangan. Dengan memanfaatkan Computer Vision dan Deep Learning, pengguna dapat memperagakan gestur yang didukung di depan kamera web mereka dan mengubahnya menjadi teks yang dapat disunting.",
+      "Meskipun Rangkai dirancang agar aksesibel bagi semua orang, kami secara khusus bertujuan mendukung komunitas Tuli dan sulit mendengar dengan menyediakan metode input alternatif yang dapat membuat penyusunan pesan digital lebih nyaman.",
+      "Selain komunikasi, Rangkai juga berharap dapat mendorong kesadaran dan apresiasi yang lebih besar terhadap BISINDO.",
     ],
+    status:
+      "Status saat ini: build ini adalah pratinjau antarmuka dengan prediksi simulasi. Model pengenalan, dataset, alur persetujuan, dan rencana evaluasi dikelola terpisah dan tidak dipastikan oleh halaman-halaman ini.",
+    closing: "Rangkai — Menghubungkan gestur, menciptakan pemahaman.",
   },
   instructions: {
     title: "Panduan",
-    body: [
-      "Selamat datang di halaman Panduan! Di sini Anda akan menemukan semua informasi dan pedoman yang diperlukan untuk menavigasi dan menggunakan aplikasi kami secara efektif. Harap baca panduan dengan saksama untuk pengalaman yang lancar.",
-      "Jika Anda memiliki pertanyaan atau membutuhkan bantuan lebih lanjut, jangan ragu menghubungi tim dukungan kami. Kami siap membantu Anda!",
+    steps: [
+      "Lihat Referensi gestur untuk mengetahui kata BISINDO terisolasi mana saja yang dipahami Rangkai.",
+      "Di Studio Penerjemah, pilih Kamera web untuk merekam gestur, atau Unggah video untuk memakai klip MP4, WebM, atau MOV (hingga 50 MB).",
+      "Rekam satu gestur dengan jelas — atau pilih berkas Anda — lalu tekan Analisis video. Prediksi saat ini masih simulasi, bukan keluaran model.",
+      "Periksa kata hasil prediksi dan tingkat kepercayaannya; rekam ulang dan analisis lagi bila terlihat salah.",
+      "Tekan Tambah ke pesan untuk menambahkan kata, lalu sunting teks dengan bebas di penyusun pesan.",
     ],
+    scopeNote:
+      "Itulah seluruh alur dalam versi ini: hanya tombol di layar, tanpa pintasan gestur, dan tanpa pustaka pesan tersimpan — pesan yang Anda susun tetap di halaman Studio sampai Anda menyalinnya.",
+  },
+  demo: {
+    title: "Pratinjau antarmuka",
+    subtitle:
+      "Nyalakan kamera web Anda untuk melihat tampilan umpan pengenalan. Kata-kata yang muncul adalah simulasi acak — demo ini tidak dapat menilai kualitas pengenalan karena model belum terhubung.",
+    qualityNote:
+      "Bukan uji kualitas: kata-kata di sini adalah kata tiruan acak. Kualitas pengenalan yang sebenarnya hanya dapat dinilai dalam pilot persetujuan kecil setelah model terhubung.",
+    mockBadge: "Demo simulasi — kata tiruan, bukan keluaran model",
+    start: "Nyalakan kamera web",
+    stop: "Matikan kamera web",
+    cameraOff: "Kamera web mati",
+    watching: "Mengamati gestur…",
+    idle: "Nyalakan kamera web untuk memulai.",
+    denied:
+      "Izin kamera ditolak. Izinkan akses di peramban Anda, lalu coba lagi.",
+    notFound: "Tidak ada kamera yang ditemukan di perangkat ini.",
+    unsupported: "Peramban ini tidak mendukung akses kamera.",
+    generic: "Tidak dapat menyalakan kamera. Silakan coba lagi.",
+    liveLabel: "Prediksi simulasi langsung",
+    privacyNotice:
+      "Privasi: pratinjau ini hanya ada di peramban Anda dan kata-kata yang tampil adalah simulasi — tidak ada video yang direkam atau dikirim ke mana pun.",
+  },
+  references: {
+    title: "Referensi gestur",
+    intro:
+      "Pratinjau sebagian kata-kata yang akan dipahami Rangkai — 8 contoh terkonfirmasi untuk dicoba di Studio Penerjemah. Kamus lengkap 32 kata bergambar masih dalam pengerjaan.",
+    countNote: "Menampilkan 8 dari 32 kata awal",
+    tryInStudio: "Coba di Studio",
+    placeholderWord: (n) => `Kata ${n} dari 32`,
+    comingSoon: "Dikonfirmasi bersama kamus lengkap",
+    moreSoon:
+      "24 kata sisanya dan panduan isyarat visual untuk setiap kata hadir bersama kamus lengkap bergambar — halaman ini belum mengajarkan isyarat.",
   },
 };
 

@@ -32,7 +32,7 @@ export default function StudioView() {
     try {
       // Mock only — swap to predictViaApi() from "@/lib/predictions"
       // when Express integration lands.
-      const result = await predictMock();
+      const result = await predictMock(language);
       setPrediction(result);
       setStatus("done");
     } catch {
@@ -66,6 +66,9 @@ export default function StudioView() {
             {strings.title}
           </h1>
           <p className="mt-2 max-w-xl text-slate-600">{strings.subtitle}</p>
+          <p className="mt-4 max-w-xl rounded-2xl border border-dashed border-lagoon/30 bg-white px-5 py-3 text-sm text-slate-600">
+            {strings.readinessNote}
+          </p>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-2">
