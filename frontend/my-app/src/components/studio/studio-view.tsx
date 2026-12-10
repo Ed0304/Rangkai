@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Language } from "@/lib/studio-strings";
 import { STUDIO_STRINGS } from "@/lib/studio-strings";
+import { useLanguage } from "@/components/language-provider";
 import type { Prediction } from "@/lib/predictions";
 import { predictMock } from "@/mocks/prediction";
 import type { CapturedVideo } from "@/components/studio/webcam-capture";
@@ -11,12 +11,11 @@ import VideoUpload from "@/components/studio/video-upload";
 import type { PredictionStatus } from "@/components/studio/prediction-card";
 import PredictionCard from "@/components/studio/prediction-card";
 import MessageComposer from "@/components/studio/message-composer";
-import LanguageToggle from "@/components/studio/language-toggle";
 
 type SourceTab = "webcam" | "upload";
 
 export default function StudioView() {
-  const [language, setLanguage] = useState<Language>("en");
+  const { language } = useLanguage();
   const [tab, setTab] = useState<SourceTab>("webcam");
   const [webcamVideo, setWebcamVideo] = useState<CapturedVideo | null>(null);
   const [uploadedVideo, setUploadedVideo] = useState<CapturedVideo | null>(null);
@@ -62,14 +61,11 @@ export default function StudioView() {
   return (
     <div className="bg-cloud">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-              {strings.title}
-            </h1>
-            <p className="mt-2 max-w-xl text-slate-600">{strings.subtitle}</p>
-          </div>
-          <LanguageToggle language={language} strings={strings} onChange={setLanguage} />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+            {strings.title}
+          </h1>
+          <p className="mt-2 max-w-xl text-slate-600">{strings.subtitle}</p>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-2">

@@ -1,11 +1,11 @@
-"use client"
+import type { Metadata } from "next";
+import ProfileView from "@/components/auth/profile-view";
 
-export default function ProfilePage(){
-    return(
-    <main>
+export const metadata: Metadata = {
+  title: "Profile",
+  description: "Your Rangkai account and session.",
+};
 
-    </main>
-    )
-
-
+export default function ProfilePage() {
+  return <ProfileView />;
 }

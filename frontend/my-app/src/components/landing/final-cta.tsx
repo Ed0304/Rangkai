@@ -1,7 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { STUDIO_PATH } from "@/data/navigation";
+import { SITE_STRINGS } from "@/lib/site-strings";
+import { useLanguage } from "@/components/language-provider";
 
 export default function FinalCta() {
+  const { language } = useLanguage();
+  const strings = SITE_STRINGS[language].cta;
+
   return (
     <section aria-labelledby="get-started-heading" className="bg-white">
       <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
@@ -10,24 +17,23 @@ export default function FinalCta() {
             id="get-started-heading"
             className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
           >
-            Ready to sign your first message?
+            {strings.title}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-teal-100/85">
-            Open the Translation Studio, record a gesture, and watch it become
-            text.
+            {strings.text}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href={STUDIO_PATH}
               className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-lagoon-deep transition-colors hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Open Translation Studio
+              {strings.openStudio}
             </Link>
             <Link
               href="/instructions"
               className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              Read the guide first
+              {strings.guideFirst}
             </Link>
           </div>
         </div>

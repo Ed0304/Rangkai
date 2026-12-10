@@ -1,34 +1,13 @@
+"use client";
+
 import Link from "next/link";
-
-interface Step {
-  title: string;
-  description: string;
-}
-
-const STEPS: Step[] = [
-  {
-    title: "Record",
-    description:
-      "Capture a short gesture clip with your webcam, or upload a video instead.",
-  },
-  {
-    title: "Recognize",
-    description:
-      "The vision model predicts which of the 32 BISINDO words you signed.",
-  },
-  {
-    title: "Review and edit",
-    description:
-      "Check the word and its confidence, then append it to your message.",
-  },
-  {
-    title: "Send and save",
-    description:
-      "Copy your composed message anywhere, and keep it in your history.",
-  },
-];
+import { SITE_STRINGS } from "@/lib/site-strings";
+import { useLanguage } from "@/components/language-provider";
 
 export default function HowItWorks() {
+  const { language } = useLanguage();
+  const strings = SITE_STRINGS[language].steps;
+
   return (
     <section
       id="how-it-works"
@@ -40,13 +19,13 @@ export default function HowItWorks() {
           id="how-it-works-heading"
           className="text-center text-3xl font-bold tracking-tight text-slate-900"
         >
-          How it works
+          {strings.title}
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-center text-slate-600">
-          Four simple steps from gesture to message.
+          {strings.subtitle}
         </p>
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, index) => (
+          {strings.items.map((step, index) => (
             <li
               key={step.title}
               className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
@@ -71,7 +50,7 @@ export default function HowItWorks() {
             href="/instructions"
             className="rounded-xl px-4 py-2 text-sm font-semibold text-lagoon underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon"
           >
-            Read the full guide
+            {strings.guideLink}
           </Link>
         </p>
       </div>

@@ -1,14 +1,17 @@
+export type NavLabelKey = "home" | "studio" | "about" | "instructions";
+
 export interface NavLink {
   href: string;
-  label: string;
+  labelKey: NavLabelKey;
 }
 
 // Only routes that exist today. Add new entries when the page ships.
+// Labels resolve through SITE_STRINGS so nav follows the global language.
 export const NAV_LINKS: NavLink[] = [
-  { href: "/", label: "Home" },
-  { href: "/studio", label: "Studio" },
-  { href: "/about", label: "About" },
-  { href: "/instructions", label: "Instructions" },
+  { href: "/", labelKey: "home" },
+  { href: "/studio", labelKey: "studio" },
+  { href: "/about", labelKey: "about" },
+  { href: "/instructions", labelKey: "instructions" },
 ];
 
 // Translation Studio route. Live since the Studio phase.

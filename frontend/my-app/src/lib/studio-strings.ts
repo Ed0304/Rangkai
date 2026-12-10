@@ -54,9 +54,6 @@ export interface StudioStrings {
     words: string;
     removeWord: (word: string) => string;
   };
-  language: {
-    label: string;
-  };
 }
 
 export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
@@ -116,9 +113,6 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       words: "words",
       removeWord: (word) => `Remove "${word}"`,
     },
-    language: {
-      label: "Language",
-    },
   },
   id: {
     title: "Studio Penerjemah",
@@ -176,9 +170,6 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       empty: "Belum ada kata. Tambahkan prediksi untuk memulai.",
       words: "kata",
       removeWord: (word) => `Hapus "${word}"`,
-    },
-    language: {
-      label: "Bahasa",
     },
   },
 };
