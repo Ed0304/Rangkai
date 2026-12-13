@@ -1,0 +1,24 @@
+{
+  "architecture": "resnet18_imagenet_pretrained",
+  "num_classes": 32,
+  "num_frames": 16,
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "weight_decay": 0.01,
+  "batch_size_videos": 8,
+  "max_epochs": 30,
+  "seed": 42,
+  "scheduler": {
+    "name": "ReduceLROnPlateau",
+    "mode": "max",
+    "monitor": "val_macro_f1",
+    "factor": 0.5,
+    "patience": 3
+  },
+  "early_stopping": {
+    "monitor": "val_macro_f1",
+    "patience": 7
+  },
+  "aggregation": "temporal_mean_of_frame_probabilities",
+  "loss": "NLLLoss_on_mean_frame_log_probs"
+}

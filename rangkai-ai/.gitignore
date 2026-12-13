@@ -1,0 +1,11 @@
+# Raw dataset files (original downloads + extractions stay local, never committed).
+dataset/raw/
+dataset/processed/
+.cache/
+*.pt
+*.pth
+*.zip
+
+# Kaggle API credentials (never commit secrets).
+kaggle.json
+.kaggle/

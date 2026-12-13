@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+
+# PyTorch / ML caches (regenerable)
+torchinductor_*/
+.cache/
+
+# Node
+node_modules/
+dist/
+.next/
+out/
+*.tsbuildinfo
+
+# Secrets (backstop; nested .gitignores also cover these)
+.env
+service-account.json
+*-firebase-adminsdk-*.json
+kaggle.json
+.kaggle/
+
+# Weights + dataset media (backstop; see rangkai-ai/.gitignore)
+*.pt
+*.pth
+*.zip
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Scratch + OS/editor
+.tmp-*/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+.vscode/

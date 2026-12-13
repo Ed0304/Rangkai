@@ -1,0 +1,13 @@
+# Rangkai ML dependencies (installed in the repo-root .venv)
+#
+# GPU (as currently installed): install torch/torchvision from the PyTorch
+# CUDA index first, then the rest from PyPI:
+#   pip install torch==2.15.0+cu132 torchvision==0.29.2+cu132 --index-url https://download.pytorch.org/whl/cu132
+#   pip install -r rangkai-ai/requirements.txt
+# CPU-only alternative: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+numpy==2.5.4
+opencv-python==5.1.0.95
+pandas==3.1.2
+pillow==13.0.0
+scikit-learn==1.10.0
+matplotlib==3.11.2

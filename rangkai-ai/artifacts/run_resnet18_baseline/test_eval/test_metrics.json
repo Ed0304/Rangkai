@@ -1,0 +1,10 @@
+{
+  "checkpoint_epoch": 18,
+  "checkpoint_val_macro_f1": 0.9912860576923077,
+  "n_videos": 256,
+  "test_loss": 0.4369024792686105,
+  "accuracy": 0.9921875,
+  "macro_precision": 0.9930555555555556,
+  "macro_recall": 0.9921875,
+  "macro_f1": 0.9921568627450981
+}

@@ -1,0 +1,16 @@
+{
+  "best_epoch": 18,
+  "best_val_macro_f1": 0.9912860576923077,
+  "final_val_loss": 0.43571472194577965,
+  "accuracy": 0.9910714285714286,
+  "macro_precision": 0.9930555555555556,
+  "macro_recall": 0.9910714285714286,
+  "macro_f1": 0.9912860576923077,
+  "stopped_epoch": 25,
+  "gpu": {
+    "cuda_available": true,
+    "device_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "peak_allocated_mb": 3068.7,
+    "peak_reserved_mb": 4840.2
+  }
+}

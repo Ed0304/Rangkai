@@ -1,0 +1,162 @@
+[
+  {
+    "label": 0,
+    "gloss": "Air",
+    "english": "Water"
+  },
+  {
+    "label": 1,
+    "gloss": "Belajar",
+    "english": "Learn"
+  },
+  {
+    "label": 2,
+    "gloss": "Cari",
+    "english": "Search"
+  },
+  {
+    "label": 3,
+    "gloss": "Hari",
+    "english": "Day"
+  },
+  {
+    "label": 4,
+    "gloss": "Ingat",
+    "english": "Remember"
+  },
+  {
+    "label": 5,
+    "gloss": "Lagi",
+    "english": "Again"
+  },
+  {
+    "label": 6,
+    "gloss": "Maaf",
+    "english": "Sorry"
+  },
+  {
+    "label": 7,
+    "gloss": "Makan",
+    "english": "Eat"
+  },
+  {
+    "label": 8,
+    "gloss": "Motor",
+    "english": "Motorcycle"
+  },
+  {
+    "label": 9,
+    "gloss": "Saya",
+    "english": "I"
+  },
+  {
+    "label": 10,
+    "gloss": "Terima kasih",
+    "english": "Thank you"
+  },
+  {
+    "label": 11,
+    "gloss": "Tuli",
+    "english": "Deaf"
+  },
+  {
+    "label": 12,
+    "gloss": "Apa",
+    "english": "What"
+  },
+  {
+    "label": 13,
+    "gloss": "Siapa",
+    "english": "Who"
+  },
+  {
+    "label": 14,
+    "gloss": "Kapan",
+    "english": "When"
+  },
+  {
+    "label": 15,
+    "gloss": "Di mana",
+    "english": "Where"
+  },
+  {
+    "label": 16,
+    "gloss": "Mengapa",
+    "english": "Why"
+  },
+  {
+    "label": 17,
+    "gloss": "Bagaimana",
+    "english": "How"
+  },
+  {
+    "label": 18,
+    "gloss": "Merah",
+    "english": "Red"
+  },
+  {
+    "label": 19,
+    "gloss": "Kuning",
+    "english": "Yellow"
+  },
+  {
+    "label": 20,
+    "gloss": "Hijau",
+    "english": "Green"
+  },
+  {
+    "label": 21,
+    "gloss": "Hitam",
+    "english": "Black"
+  },
+  {
+    "label": 22,
+    "gloss": "Dengar",
+    "english": "Hear"
+  },
+  {
+    "label": 23,
+    "gloss": "Berangkat",
+    "english": "Depart"
+  },
+  {
+    "label": 24,
+    "gloss": "Datang",
+    "english": "Come"
+  },
+  {
+    "label": 25,
+    "gloss": "Teman",
+    "english": "Friend"
+  },
+  {
+    "label": 26,
+    "gloss": "Keluarga",
+    "english": "Family"
+  },
+  {
+    "label": 27,
+    "gloss": "Rumah",
+    "english": "House"
+  },
+  {
+    "label": 28,
+    "gloss": "Pagi",
+    "english": "Morning"
+  },
+  {
+    "label": 29,
+    "gloss": "Siang",
+    "english": "Noon"
+  },
+  {
+    "label": 30,
+    "gloss": "Sore",
+    "english": "Afternoon"
+  },
+  {
+    "label": 31,
+    "gloss": "Malam",
+    "english": "Night"
+  }
+]
