@@ -20,6 +20,8 @@ export interface PredictionMetaInput {
 export interface CreateMessageInput {
   text: string;
   predictions?: PredictionMetaInput[];
+  // NOTE: any ownerUid/uid keys smuggled in here are ignored. Ownership
+  // always comes from the verified Firebase token (see createMessage).
 }
 
 export interface PredictionMeta {
@@ -31,6 +33,7 @@ export interface PredictionMeta {
 
 export interface Message {
   id: string;
+  ownerUid: string;
   text: string;
   words: string[];
   predictionCount: number;
@@ -127,8 +130,10 @@ function toMessage(id: string, data: Record<string, unknown>): Message {
     ? (data.predictions as PredictionMeta[])
     : [];
   const text = typeof data.text === "string" ? data.text : "";
+  const ownerUid = typeof data.ownerUid === "string" ? data.ownerUid : "";
   return {
     id,
+    ownerUid,
     text,
     words: Array.isArray(data.words) ? (data.words as string[]) : splitWords(text),
     predictionCount:
@@ -141,9 +146,16 @@ function toMessage(id: string, data: Record<string, unknown>): Message {
   };
 }
 
-export async function createMessage(input: CreateMessageInput): Promise<Message> {
+export async function createMessage(
+  input: CreateMessageInput,
+  ownerUid: string,
+): Promise<Message> {
+  if (typeof ownerUid !== "string" || ownerUid.length === 0) {
+    throw new MessageValidationError("Owner UID is required.");
+  }
   const { text, predictions } = validateCreateInput(input);
   const ref = await db.collection(COLLECTION).add({
+    ownerUid,
     text,
     words: splitWords(text),
     predictionCount: predictions.length,
@@ -155,27 +167,46 @@ export async function createMessage(input: CreateMessageInput): Promise<Message>
   return toMessage(ref.id, snapshot.data() as Record<string, unknown>);
 }
 
-export async function listMessages(limit = DEFAULT_LIMIT): Promise<Message[]> {
+export async function listMessages(
+  ownerUid: string,
+  limit = DEFAULT_LIMIT,
+): Promise<Message[]> {
   const bounded = Math.min(Math.max(1, Math.floor(limit) || DEFAULT_LIMIT), MAX_LIMIT);
+  // Single-field query plus in-memory sort: avoids a composite-index
+  // deployment while per-user message counts stay small.
   const snapshot = await db
     .collection(COLLECTION)
-    .orderBy("createdAt", "desc")
-    .limit(bounded)
+    .where("ownerUid", "==", ownerUid)
     .get();
-  return snapshot.docs.map((doc) =>
+  const messages = snapshot.docs.map((doc) =>
     toMessage(doc.id, doc.data() as Record<string, unknown>),
   );
+  messages.sort(
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  );
+  return messages.slice(0, bounded);
 }
 
-export async function getMessageById(id: string): Promise<Message> {
-  const snapshot = await db.collection(COLLECTION).doc(id).get();
-  if (!snapshot.exists) throw new MessageNotFoundError(id);
-  return toMessage(snapshot.id, snapshot.data() as Record<string, unknown>);
-}
-
-export async function deleteMessage(id: string): Promise<void> {
+async function getOwnedDoc(id: string, ownerUid: string) {
   const ref = db.collection(COLLECTION).doc(id);
   const snapshot = await ref.get();
   if (!snapshot.exists) throw new MessageNotFoundError(id);
+  const data = snapshot.data() as Record<string, unknown>;
+  // Missing or mismatched owner reads as not-found: no existence oracle,
+  // and legacy ownerless records stay unreadable to everyone.
+  if (typeof data.ownerUid !== "string" || data.ownerUid !== ownerUid) {
+    throw new MessageNotFoundError(id);
+  }
+  return { snapshot, data };
+}
+
+export async function getMessageById(id: string, ownerUid: string): Promise<Message> {
+  const { snapshot, data } = await getOwnedDoc(id, ownerUid);
+  return toMessage(snapshot.id, data);
+}
+
+export async function deleteMessage(id: string, ownerUid: string): Promise<void> {
+  const ref = db.collection(COLLECTION).doc(id);
+  await getOwnedDoc(id, ownerUid);
   await ref.delete();
 }

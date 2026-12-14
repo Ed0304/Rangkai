@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { StudioStrings } from "@/lib/studio-strings";
+import type { TrackDiagnostics } from "@/lib/camera";
+import {
+  idealCaptureConstraints,
+  isLowResolution,
+  readTrackDiagnostics,
+} from "@/lib/camera";
 
 export interface CapturedVideo {
   blob: Blob;
@@ -16,11 +22,13 @@ interface WebcamCaptureProps {
 
 function pickMimeType(): string {
   if (typeof MediaRecorder === "undefined") return "";
+  // Prefer MP4: the inference service decodes any container by content,
+  // but MP4 matches its documented contract on supporting browsers.
   const candidates = [
+    "video/mp4",
     "video/webm;codecs=vp9",
     "video/webm;codecs=vp8",
     "video/webm",
-    "video/mp4",
   ];
   return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
 }
@@ -41,6 +49,7 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [diagnostics, setDiagnostics] = useState<TrackDiagnostics | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -94,12 +103,10 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: false,
-      });
+      const stream = await navigator.mediaDevices.getUserMedia(idealCaptureConstraints());
       streamRef.current = stream;
       if (videoRef.current !== null) videoRef.current.srcObject = stream;
+      setDiagnostics(readTrackDiagnostics(stream.getVideoTracks()[0]));
       setCameraOn(true);
     } catch (err) {
       if (err instanceof DOMException && err.name === "NotAllowedError") {
@@ -122,6 +129,7 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
     stopTimer();
     setRecording(false);
     stopTracks();
+    setDiagnostics(null);
     setCameraOn(false);
   }
 
@@ -227,6 +235,19 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
         <p role="alert" className="mt-1 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">
           {error}
         </p>
+      )}
+
+      {diagnostics !== null && (
+        <p className="mt-1 text-xs text-slate-500">
+          {diagnostics.width}×{diagnostics.height}
+          {diagnostics.frameRate !== undefined && ` · ${Math.round(diagnostics.frameRate)} fps`}
+        </p>
+      )}
+      {isLowResolution(diagnostics) && (
+        <div role="status" className="mt-2 rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+          <p className="font-semibold">{strings.camera.lowResolution}</p>
+          <p className="mt-0.5 text-xs">{strings.camera.lowResolutionHint}</p>
+        </div>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">

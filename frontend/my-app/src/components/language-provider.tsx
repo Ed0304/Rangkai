@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import type { Language } from "@/lib/studio-strings";
 
@@ -14,7 +14,6 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function readStored(): Language {
-  if (typeof window === "undefined") return "en";
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "id" ? "id" : "en";
   } catch {
@@ -22,18 +21,46 @@ function readStored(): Language {
   }
 }
 
+// Module-level listeners so same-tab writes notify subscribers (the
+// "storage" event only fires in *other* tabs).
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  const onStorage = (): void => {
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot(): Language {
+  return readStored();
+}
+
+function getServerSnapshot(): Language {
+  return "en";
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Lazy initializer reads the stored preference on first client render.
-  // Server prerender always uses "en"; the client corrects immediately.
-  const [language, setLanguageState] = useState<Language>(readStored);
+  // getServerSnapshot keeps the first client render identical to the
+  // server HTML ("en"); React re-reads getSnapshot after hydration and
+  // switches to the stored preference with no mismatch. Never read
+  // localStorage during render — that is what broke hydration.
+  const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function setLanguage(next: Language): void {
-    setLanguageState(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Private mode etc. — preference just won't persist.
     }
+    listeners.forEach((listener) => {
+      listener();
+    });
   }
 
   useEffect(() => {

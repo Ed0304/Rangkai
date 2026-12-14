@@ -1,6 +1,11 @@
 # Raw dataset files (original downloads + extractions stay local, never committed).
 dataset/raw/
 dataset/processed/
+# Unseen-signer eval recordings (consented, identifiable — never commit videos).
+dataset/unseen_signer_eval/**/*.mp4
+dataset/unseen_signer_eval/**/*.webm
+dataset/unseen_signer_eval/**/*.mov
+dataset/unseen_signer_eval/**/*.avi
 .cache/
 *.pt
 *.pth
@@ -9,3 +14,9 @@ dataset/processed/
 # Kaggle API credentials (never commit secrets).
 kaggle.json
 .kaggle/
+
+# Phase 7.11 MediaPipe experiment artifacts (derived landmark data, model
+# bundle, diagnostic images of participants — local only until privacy and
+# licensing review). Scripts and sample.csv stay tracked.
+experiments/**/artifacts/
+*.task

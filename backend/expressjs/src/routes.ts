@@ -1,6 +1,11 @@
 import { Response, Router } from "express";
 import { AuthenticatedRequest, requireAuth } from "./middleware/requireAuth";
 import {
+  predictErrorHandler,
+  predictHandler,
+  predictUpload,
+} from "./services/predict";
+import {
   MessageNotFoundError,
   MessageValidationError,
   createMessage,
@@ -26,39 +31,47 @@ function handleServiceError(res: Response, err: unknown): void {
   }
 }
 
-router.post("/messages", async (req, res) => {
+// Message endpoints are private: requireAuth verifies the caller and the
+// owner UID comes only from the verified token, never from client input.
+router.post("/messages", requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
-    const message = await createMessage(req.body);
+    const message = await createMessage(req.body, req.user?.uid ?? "");
     res.status(201).json(message);
   } catch (err) {
     handleServiceError(res, err);
   }
 });
 
-router.get("/messages", async (req, res) => {
+router.get("/messages", requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const limit =
       typeof req.query.limit === "string" ? Number(req.query.limit) : undefined;
     const messages =
-      limit === undefined ? await listMessages() : await listMessages(limit);
+      limit === undefined
+        ? await listMessages(req.user?.uid ?? "")
+        : await listMessages(req.user?.uid ?? "", limit);
     res.json(messages);
   } catch (err) {
     handleServiceError(res, err);
   }
 });
 
-router.get("/messages/:id", async (req, res) => {
+function routeId(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+router.get("/messages/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
-    const message = await getMessageById(req.params.id);
+    const message = await getMessageById(routeId(req.params.id), req.user?.uid ?? "");
     res.json(message);
   } catch (err) {
     handleServiceError(res, err);
   }
 });
 
-router.delete("/messages/:id", async (req, res) => {
+router.delete("/messages/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
-    await deleteMessage(req.params.id);
+    await deleteMessage(routeId(req.params.id), req.user?.uid ?? "");
     res.status(204).end();
   } catch (err) {
     handleServiceError(res, err);
@@ -86,3 +99,12 @@ router.post("/register", (_req, res) =>{
 router.patch("/profile", (_req, res) =>{
   res.json({message:"Profile updated successfully"}) //Alert messages
 });
+
+// Authenticated gesture recognition: accepts one video upload (memory only,
+// never written to disk) and forwards it to the FastAPI inference service.
+// Requires `Authorization: Bearer <token>`.
+router.post("/predict", requireAuth, predictUpload.single("video"), predictHandler);
+
+// Must stay last: maps prediction-pipeline and upload errors to safe
+// responses. Other routes handle errors inline and never reach it.
+router.use(predictErrorHandler);

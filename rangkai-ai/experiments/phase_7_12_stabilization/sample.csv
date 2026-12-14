@@ -1,0 +1,19 @@
+video_id,file,label,gloss,signer,sample_id,split,resolution,fps,frames
+s0_l0_s2,raw/wl-bisindo/signer0_label0_sample2.mp4,0,Air,0,2,val,1280x720,28.3,67
+s0_l6_s4,raw/wl-bisindo/signer0_label6_sample4.mp4,6,Maaf,0,4,val,1280x720,26.8,93
+s1_l10_s8,raw/wl-bisindo/signer1_label10_sample8.mp4,10,Terima kasih,1,8,val,1920x1080,26.2,84
+s1_l14_s5,raw/wl-bisindo/signer1_label14_sample5.mp4,14,Kapan,1,5,val,1920x1080,25.1,77
+s1_l23_s10,raw/wl-bisindo/signer1_label23_sample10.mp4,23,Berangkat,1,10,val,1920x1080,30.0,73
+s1_l31_s2,raw/wl-bisindo/signer1_label31_sample2.mp4,31,Malam,1,2,val,1920x1080,30.0,81
+s2_l1_s3,raw/wl-bisindo/signer2_label1_sample3.mp4,1,Belajar,2,3,val,1280x720,29.6,155
+s2_l9_s5,raw/wl-bisindo/signer2_label9_sample5.mp4,9,Saya,2,5,val,1280x720,29.6,106
+s2_l17_s12,raw/wl-bisindo/signer2_label17_sample12.mp4,17,Bagaimana,2,12,val,1920x1080,30.0,75
+s2_l25_s10,raw/wl-bisindo/signer2_label25_sample10.mp4,25,Teman,2,10,val,1920x1080,30.0,61
+s3_l4_s5,raw/wl-bisindo/signer3_label4_sample5.mp4,4,Ingat,3,5,val,1920x1080,30.0,54
+s3_l12_s10,raw/wl-bisindo/signer3_label12_sample10.mp4,12,Apa,3,10,val,1920x1080,30.0,48
+s3_l20_s9,raw/wl-bisindo/signer3_label20_sample9.mp4,20,Hijau,3,9,val,1920x1080,30.0,48
+s3_l28_s3,raw/wl-bisindo/signer3_label28_sample3.mp4,28,Pagi,3,3,val,1920x1080,30.0,48
+s4_l2_s4,raw/wl-bisindo/signer4_label2_sample4.mp4,2,Cari,4,4,val,1920x1080,30.0,63
+s4_l8_s2,raw/wl-bisindo/signer4_label8_sample2.mp4,8,Motor,4,2,val,1920x1080,30.0,68
+s4_l15_s2,raw/wl-bisindo/signer4_label15_sample2.mp4,15,Di mana,4,2,val,1920x1080,30.0,66
+s4_l26_s3,raw/wl-bisindo/signer4_label26_sample3.mp4,26,Keluarga,4,3,val,1920x1080,30.0,54

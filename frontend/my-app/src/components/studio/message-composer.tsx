@@ -2,11 +2,16 @@
 
 import type { StudioStrings } from "@/lib/studio-strings";
 
+export type SaveState = "idle" | "saving" | "saved" | "error" | "signedOut";
+
 interface MessageComposerProps {
   strings: StudioStrings;
   message: string;
   onMessageChange: (message: string) => void;
   onClear: () => void;
+  canSave: boolean;
+  saveState: SaveState;
+  onSave: () => void;
 }
 
 function splitWords(message: string): string[] {
@@ -18,6 +23,9 @@ export default function MessageComposer({
   message,
   onMessageChange,
   onClear,
+  canSave,
+  saveState,
+  onSave,
 }: MessageComposerProps) {
   const words = splitWords(message);
 
@@ -94,6 +102,29 @@ export default function MessageComposer({
       <p className="mt-2 text-xs text-slate-500">
         {words.length} {strings.composer.words}
       </p>
+      <div className="mt-3 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={!canSave}
+          className="rounded-xl bg-lagoon px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-lagoon-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {saveState === "saving" ? strings.messages.saving : strings.messages.save}
+        </button>
+        {saveState === "saved" && (
+          <p className="text-sm font-medium text-lagoon-deep" role="status">
+            {strings.messages.saved}
+          </p>
+        )}
+        {saveState === "error" && (
+          <p className="text-sm font-medium text-red-600" role="alert">
+            {strings.messages.saveFailed}
+          </p>
+        )}
+        {saveState === "signedOut" && (
+          <p className="text-sm text-slate-500">{strings.messages.signInToSave}</p>
+        )}
+      </div>
     </section>
   );
 }
