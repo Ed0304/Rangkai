@@ -11,9 +11,8 @@ interface PredictionCardProps {
   status: PredictionStatus;
   prediction: Prediction | null;
   canAnalyze: boolean;
-  appended: boolean;
   onAnalyze: () => void;
-  onAppend: (word: string) => void;
+  onAdd: (word: string) => void;
 }
 
 export default function PredictionCard({
@@ -21,9 +20,8 @@ export default function PredictionCard({
   status,
   prediction,
   canAnalyze,
-  appended,
   onAnalyze,
-  onAppend,
+  onAdd,
 }: PredictionCardProps) {
   // The parent keys this card per prediction, so the draft always starts
   // from the latest recognized word and resets on the next prediction.
@@ -35,8 +33,8 @@ export default function PredictionCard({
     diagnostics !== undefined ? Math.round(diagnostics.runnerUpConfidence * 100) : 0;
   const marginPercent =
     diagnostics !== undefined ? Math.round(diagnostics.margin * 100) : 0;
-  const canAppend =
-    status === "done" && prediction !== null && !appended && draft.trim().length > 0;
+  const canAdd =
+    status === "done" && prediction !== null && draft.trim().length > 0;
 
   return (
     <section
@@ -46,12 +44,22 @@ export default function PredictionCard({
       <h2 id="prediction-heading" className="text-lg font-semibold text-slate-900">
         {strings.prediction.title}
       </h2>
+      <p className="mt-1 text-xs font-medium tracking-wide text-slate-500 uppercase">
+        {strings.steps.clip[1]}
+      </p>
 
       <div aria-live="polite" className="mt-4">
         {status === "idle" && (
-          <p className="rounded-2xl bg-cloud px-4 py-6 text-center text-sm text-slate-500">
-            {strings.prediction.idle}
-          </p>
+          <>
+            <p className="rounded-2xl bg-cloud px-4 py-6 text-center text-sm text-slate-500">
+              {strings.prediction.idle}
+            </p>
+            {!canAnalyze && (
+              <p className="mt-2 text-center text-xs text-slate-500">
+                {strings.prediction.analyzeFirst}
+              </p>
+            )}
+          </>
         )}
 
         {status === "loading" && (
@@ -122,6 +130,9 @@ export default function PredictionCard({
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-lagoon focus:ring-2 focus:ring-lagoon/30 focus:outline-none"
                 />
               </dd>
+              <dd className="mt-1 text-xs text-slate-500">
+                {strings.steps.clip[2]} · {strings.prediction.suggestionNote}
+              </dd>
               <dt className="mt-4 text-xs font-medium tracking-wide text-slate-500 uppercase">
                 {strings.prediction.confidence} · {percent}%
               </dt>
@@ -140,6 +151,19 @@ export default function PredictionCard({
                   />
                 </div>
               </dd>
+              {diagnostics !== undefined && !diagnostics.wouldAccept && (
+                <div
+                  role="status"
+                  className="mt-4 rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800"
+                >
+                  <p className="font-semibold">
+                    {strings.prediction.lowConfidenceTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs">
+                    {strings.prediction.lowConfidenceNudge}
+                  </p>
+                </div>
+              )}
               {diagnostics !== undefined && (
                 <div className="mt-4 rounded-xl bg-white/70 px-3 py-2 text-xs text-slate-500">
                   <p className="font-semibold tracking-wide uppercase">
@@ -168,13 +192,16 @@ export default function PredictionCard({
                 </div>
               )}
             </dl>
+            <p className="mt-3 text-xs font-medium tracking-wide text-slate-500 uppercase">
+              {strings.steps.clip[3]}
+            </p>
             <button
               type="button"
-              onClick={() => onAppend(draft)}
-              disabled={!canAppend}
+              onClick={() => onAdd(draft)}
+              disabled={!canAdd}
               className="mt-4 w-full rounded-xl bg-lagoon px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lagoon-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {appended ? strings.prediction.appended : strings.prediction.append}
+              {strings.prediction.append}
             </button>
           </div>
         )}

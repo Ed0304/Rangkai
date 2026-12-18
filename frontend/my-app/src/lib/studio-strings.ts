@@ -19,16 +19,21 @@ export interface StudioStrings {
     generic: string;
     lowResolution: string;
     lowResolutionHint: string;
+    framingHint: string;
   };
   recording: {
     start: string;
     stop: string;
     active: string;
+    getReady: string;
+    cancel: string;
+    autoStopNote: string;
     preview: string;
     discard: string;
     needsCamera: string;
     failed: string;
     name: string;
+    ready: string;
   };
   upload: {
     choose: string;
@@ -38,6 +43,21 @@ export interface StudioStrings {
     selected: string;
     remove: string;
     preview: string;
+    ready: string;
+  };
+  guide: {
+    title: string;
+    dismiss: string;
+    reopen: string;
+    clipTitle: string;
+    clipSteps: string[];
+    liveTitle: string;
+    liveSteps: string[];
+    note: string;
+  };
+  steps: {
+    clip: string[];
+    live: string[];
   };
   prediction: {
     title: string;
@@ -51,7 +71,6 @@ export interface StudioStrings {
     englishGloss: string;
     confidence: string;
     append: string;
-    appended: string;
     failed: string;
     diagnosticsTitle: string;
     runnerUp: string;
@@ -59,6 +78,10 @@ export interface StudioStrings {
     wouldPass: string;
     wouldFlag: string;
     experimentalNote: string;
+    lowConfidenceTitle: string;
+    lowConfidenceNudge: string;
+    analyzeFirst: string;
+    suggestionNote: string;
   };
   messages: {
     save: string;
@@ -74,10 +97,33 @@ export interface StudioStrings {
     delete: string;
     confirmDelete: string;
   };
+  live: {
+    clipMode: string;
+    liveMode: string;
+    start: string;
+    stop: string;
+    reset: string;
+    preview: string;
+    hint: string;
+    statusTitle: string;
+    idle: string;
+    listening: string;
+    candidate: (word: string, count: number, needed: number) => string;
+    held: (word: string) => string;
+    holdsTitle: string;
+    sessionTitle: string;
+    sessionEmpty: string;
+    needsSignIn: string;
+    failed: string;
+  };
   composer: {
     title: string;
+    guide: string;
     placeholder: string;
     clear: string;
+    confirmClear: string;
+    undoAdd: string;
+    addedToMessage: string;
     empty: string;
     words: string;
     removeWord: (word: string) => string;
@@ -109,16 +155,22 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       lowResolution: "Low camera resolution",
       lowResolutionHint:
         "Recognition works best at 640 pixels wide or more. You can still record — results may be less accurate.",
+      framingHint:
+        "Tip: line up your head and shoulders inside the dashed guide.",
     },
     recording: {
       start: "Start recording",
       stop: "Stop recording",
       active: "Recording",
+      getReady: "Get ready",
+      cancel: "Cancel",
+      autoStopNote: "Recording stops automatically after 5 seconds.",
       preview: "Recorded preview",
       discard: "Discard",
       needsCamera: "Start the camera before recording.",
       failed: "Recording failed. Please try again.",
       name: "Webcam recording",
+      ready: "Your video is ready — press Analyze to recognize it.",
     },
     upload: {
       choose: "Choose a video file",
@@ -128,6 +180,42 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       selected: "Selected file",
       remove: "Remove",
       preview: "Upload preview",
+      ready: "Your video is ready — press Analyze to recognize it.",
+    },
+    guide: {
+      title: "How Studio works",
+      dismiss: "Got it",
+      reopen: "How it works",
+      clipTitle: "Clip mode — one gesture at a time",
+      clipSteps: [
+        "Record a short sign or upload a video.",
+        "Select Analyze.",
+        "Review the predicted word.",
+        "Add the word to your message.",
+      ],
+      liveTitle: "Live mode — continuous signing",
+      liveSteps: [
+        "Start the camera and the live session.",
+        "Perform a gesture.",
+        "Wait for a stable prediction.",
+        "Review committed words in the composer.",
+      ],
+      note: "Predictions are suggestions — the model can make mistakes. You own the final message: edit it freely.",
+    },
+    steps: {
+      clip: [
+        "1 · Record or upload a gesture",
+        "2 · Analyze the video",
+        "3 · Review and correct the word",
+        "4 · Add it to your message",
+      ],
+      live: [
+        "1 · Start the camera",
+        "2 · Start the live session",
+        "3 · Perform gestures, pausing between them",
+        "4 · Watch predictions appear",
+        "5 · Correct the message in the composer",
+      ],
     },
     prediction: {
       title: "Prediction result",
@@ -141,8 +229,7 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       editWord: "Edit word",
       englishGloss: "English",
       confidence: "Confidence",
-      append: "Append to message",
-      appended: "Added to message",
+      append: "Add to message",
       failed: "Could not analyze the video. Sign in and try again.",
       diagnosticsTitle: "Diagnostics (experimental)",
       runnerUp: "Runner-up",
@@ -151,6 +238,12 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       wouldFlag: "Would be flagged for review",
       experimentalNote:
         "Experimental: this verdict reflects confidence thresholds only, not whether the prediction is correct.",
+      lowConfidenceTitle: "Uncertain read — your call",
+      lowConfidenceNudge:
+        "This read looks weak, but the word above is still yours to keep, edit, or append. For a stronger read: face the camera, use a plain background, and re-record with the gesture filling the guide.",
+      analyzeFirst: "Record or upload a video to enable analysis.",
+      suggestionNote:
+        "AI suggestion — check it before adding. The model can make mistakes.",
     },
     messages: {
       save: "Save message",
@@ -166,11 +259,34 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       delete: "Delete",
       confirmDelete: "Delete this message?",
     },
+    live: {
+      clipMode: "Clip",
+      liveMode: "Live",
+      start: "Start live",
+      stop: "Stop",
+      reset: "Reset",
+      preview: "Live preview",
+      hint: "Perform a gesture, pause, then perform the next one. Press Reset between repeats of the same word.",
+      statusTitle: "Live session",
+      idle: "Start live recognition to begin.",
+      listening: "Listening",
+      candidate: (word, count, needed) => `Hearing "${word}" (${count}/${needed})`,
+      held: (word) => `Held "${word}" — low confidence, not added.`,
+      holdsTitle: "Held reads",
+      sessionTitle: "Added this session",
+      sessionEmpty: "No words yet.",
+      needsSignIn: "Sign in to use Live mode.",
+      failed: "A live prediction failed; the session continues.",
+    },
     composer: {
       title: "Message composer",
+      guide: "Your editable message. Type freely, edit predictions, undo mistakes, then save.",
       placeholder: "Your message appears here. You can edit it freely.",
       clear: "Clear message",
-      empty: "No words yet. Append a prediction to begin.",
+      confirmClear: "Clear the whole message? This cannot be undone.",
+      undoAdd: "Undo add",
+      addedToMessage: "✓ Prediction added to your message.",
+      empty: "No words yet. Add a prediction to begin.",
       words: "words",
       removeWord: (word) => `Remove "${word}"`,
     },
@@ -199,16 +315,22 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       lowResolution: "Resolusi kamera rendah",
       lowResolutionHint:
         "Pengenalan bekerja paling baik pada lebar 640 piksel atau lebih. Anda tetap dapat merekam — hasilnya mungkin kurang akurat.",
+      framingHint:
+        "Tips: sejajarkan kepala dan bahu Anda di dalam kotak panduan.",
     },
     recording: {
       start: "Mulai merekam",
       stop: "Berhenti merekam",
       active: "Merekam",
+      getReady: "Bersiap",
+      cancel: "Batal",
+      autoStopNote: "Perekaman berhenti otomatis setelah 5 detik.",
       preview: "Pratinjau rekaman",
       discard: "Buang",
       needsCamera: "Nyalakan kamera sebelum merekam.",
       failed: "Perekaman gagal. Silakan coba lagi.",
       name: "Rekaman kamera web",
+      ready: "Video Anda siap — tekan Analisis untuk mengenalinya.",
     },
     upload: {
       choose: "Pilih berkas video",
@@ -219,6 +341,42 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       selected: "Berkas terpilih",
       remove: "Hapus",
       preview: "Pratinjau unggahan",
+      ready: "Video Anda siap — tekan Analisis untuk mengenalinya.",
+    },
+    guide: {
+      title: "Cara kerja Studio",
+      dismiss: "Mengerti",
+      reopen: "Cara kerja",
+      clipTitle: "Mode klip — satu gestur dalam sekali waktu",
+      clipSteps: [
+        "Rekam isyarat singkat atau unggah video.",
+        "Pilih Analisis.",
+        "Periksa kata hasil prediksi.",
+        "Tambahkan kata ke pesan Anda.",
+      ],
+      liveTitle: "Mode live — isyarat berkelanjutan",
+      liveSteps: [
+        "Nyalakan kamera dan sesi live.",
+        "Peragakan gestur.",
+        "Tunggu prediksi yang stabil.",
+        "Periksa kata yang masuk di penyusun.",
+      ],
+      note: "Prediksi hanyalah saran — model dapat membuat kesalahan. Pesan akhir milik Anda: sunting dengan bebas.",
+    },
+    steps: {
+      clip: [
+        "1 · Rekam atau unggah gestur",
+        "2 · Analisis video",
+        "3 · Periksa dan koreksi kata",
+        "4 · Tambahkan ke pesan Anda",
+      ],
+      live: [
+        "1 · Nyalakan kamera",
+        "2 · Mulai sesi live",
+        "3 · Peragakan gestur dengan jeda",
+        "4 · Pantau prediksi yang muncul",
+        "5 · Koreksi pesan di penyusun",
+      ],
     },
     prediction: {
       title: "Hasil prediksi",
@@ -233,7 +391,6 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       englishGloss: "Bahasa Inggris",
       confidence: "Tingkat kepercayaan",
       append: "Tambah ke pesan",
-      appended: "Ditambahkan ke pesan",
       failed: "Tidak dapat menganalisis video. Masuk lalu coba lagi.",
       diagnosticsTitle: "Diagnostik (eksperimental)",
       runnerUp: "Peringkat kedua",
@@ -242,6 +399,12 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       wouldFlag: "Akan ditandai untuk ditinjau",
       experimentalNote:
         "Eksperimental: vonis ini hanya mencerminkan ambang kepercayaan, bukan kebenaran prediksi.",
+      lowConfidenceTitle: "Hasil kurang meyakinkan — keputusan Anda",
+      lowConfidenceNudge:
+        "Hasil ini terlihat lemah, tetapi kata di atas tetap milik Anda untuk disimpan, disunting, atau ditambahkan. Untuk hasil yang lebih kuat: hadap kamera, gunakan latar polos, dan rekam ulang dengan gestur memenuhi panduan.",
+      analyzeFirst: "Rekam atau unggah video untuk mengaktifkan analisis.",
+      suggestionNote:
+        "Saran AI — periksa sebelum menambahkan. Model dapat membuat kesalahan.",
     },
     messages: {
       save: "Simpan pesan",
@@ -257,10 +420,34 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       delete: "Hapus",
       confirmDelete: "Hapus pesan ini?",
     },
+    live: {
+      clipMode: "Klip",
+      liveMode: "Langsung",
+      start: "Mulai live",
+      stop: "Berhenti",
+      reset: "Atur ulang",
+      preview: "Pratinjau live",
+      hint: "Peragakan gestur, jeda, lalu peragakan berikutnya. Tekan Atur ulang di antara pengulangan kata yang sama.",
+      statusTitle: "Sesi live",
+      idle: "Mulai pengenalan live untuk memulai.",
+      listening: "Mendengarkan",
+      candidate: (word, count, needed) => `Terdengar "${word}" (${count}/${needed})`,
+      held: (word) => `"${word}" ditahan — kepercayaan rendah, tidak ditambahkan.`,
+      holdsTitle: "Hasil tertahan",
+      sessionTitle: "Ditambahkan sesi ini",
+      sessionEmpty: "Belum ada kata.",
+      needsSignIn: "Masuk untuk memakai mode Live.",
+      failed: "Satu prediksi live gagal; sesi berlanjut.",
+    },
     composer: {
       title: "Penyusun pesan",
+      guide:
+        "Pesan Anda yang dapat disunting. Ketik bebas, sunting prediksi, urungkan kesalahan, lalu simpan.",
       placeholder: "Pesan Anda tampil di sini. Anda dapat menyuntingnya bebas.",
       clear: "Hapus pesan",
+      confirmClear: "Hapus seluruh pesan? Tindakan ini tidak dapat dibatalkan.",
+      undoAdd: "Urungkan",
+      addedToMessage: "✓ Prediksi ditambahkan ke pesan Anda.",
       empty: "Belum ada kata. Tambahkan prediksi untuk memulai.",
       words: "kata",
       removeWord: (word) => `Hapus "${word}"`,

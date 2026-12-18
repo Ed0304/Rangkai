@@ -74,15 +74,16 @@ def set_seed(seed: int = SEED) -> None:
 
 
 def make_split_loader(split: str, batch_size: int, seed: int,
-                      limit: int | None = None) -> DataLoader:
+                      limit: int | None = None,
+                      num_workers: int = NUM_WORKERS) -> DataLoader:
     ds: torch.utils.data.Dataset = BisindoVideoDataset(split, seed=seed)
     if limit is not None:
         ds = Subset(ds, list(range(min(limit, len(ds)))))
     gen = torch.Generator()
     gen.manual_seed(seed)
     return DataLoader(ds, batch_size=batch_size, shuffle=(split == "train"),
-                      num_workers=NUM_WORKERS,
-                      persistent_workers=NUM_WORKERS > 0,
+                      num_workers=num_workers,
+                      persistent_workers=num_workers > 0,
                       pin_memory=torch.cuda.is_available(),
                       worker_init_fn=seed_worker, generator=gen)
 
@@ -191,8 +192,10 @@ def train_once(args: argparse.Namespace, config: dict, run_dir: Path,
                scheduler: torch.optim.lr_scheduler.ReduceLROnPlateau,
                history: list[dict], best_f1: float, best_epoch: int,
                epochs_no_improve: int) -> dict:
-    train_loader = make_split_loader("train", args.batch_size, SEED, args.train_limit)
-    val_loader = make_split_loader("val", args.batch_size, SEED, args.val_limit)
+    train_loader = make_split_loader("train", args.batch_size, SEED, args.train_limit,
+                                     args.num_workers)
+    val_loader = make_split_loader("val", args.batch_size, SEED, args.val_limit,
+                                   args.num_workers)
     print(f"train videos: {len(train_loader.dataset)}  val videos: {len(val_loader.dataset)}",
           flush=True)
 
@@ -242,6 +245,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="ResNet18 WL-BISINDO baseline training.")
     parser.add_argument("--run-name", default="run_resnet18_baseline")
     parser.add_argument("--batch-size", type=int, default=BATCH_SIZE)
+    parser.add_argument("--num-workers", type=int, default=NUM_WORKERS)
     parser.add_argument("--max-epochs", type=int, default=MAX_EPOCHS)
     parser.add_argument("--lr", type=float, default=LEARNING_RATE)
     parser.add_argument("--resume", default=None,
@@ -269,6 +273,7 @@ def main() -> int:
     config = {"architecture": "resnet18_imagenet_pretrained", "num_classes": NUM_CLASSES,
               "num_frames": 16, "optimizer": "adamw", "lr": args.lr,
               "weight_decay": WEIGHT_DECAY, "batch_size_videos": args.batch_size,
+              "num_workers": args.num_workers,
               "max_epochs": args.max_epochs, "seed": SEED,
               "scheduler": {"name": "ReduceLROnPlateau", "mode": "max",
                             "monitor": "val_macro_f1", "factor": PLATEAU_FACTOR,
@@ -337,7 +342,8 @@ def main() -> int:
     # Finalize from the best checkpoint (val split only — test stays sealed).
     best = torch.load(run_dir / "best.pt", map_location=device, weights_only=False)
     model.load_state_dict(best["model_state"])
-    val_loader = make_split_loader("val", batch_size, SEED, args.val_limit)
+    val_loader = make_split_loader("val", batch_size, SEED, args.val_limit,
+                                   args.num_workers)
     val_loss, val_preds, val_labels, _ = run_epoch(model, val_loader, device, None)
     metrics = summarize(val_labels, val_preds)
     with open(run_dir / "labels.json") as fh:

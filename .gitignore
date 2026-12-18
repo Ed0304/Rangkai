@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 .venv-mediapipe/
+.venv-yolo-pose/
 .pytest_cache/
 .coverage
 

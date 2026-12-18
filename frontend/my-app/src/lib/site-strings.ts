@@ -105,12 +105,7 @@ export interface SiteStrings {
     usernameLabel: string;
     emailLabel: string;
     notSet: string;
-    testConnection: string;
-    contacting: string;
     logout: string;
-    verified: (name: string) => string;
-    badStatus: (status: number) => string;
-    unreachable: (url: string) => string;
   };
   about: {
     title: string;
@@ -146,9 +141,9 @@ export interface SiteStrings {
     intro: string;
     countNote: string;
     tryInStudio: string;
-    placeholderWord: (n: number) => string;
-    comingSoon: string;
-    moreSoon: string;
+    play: string;
+    pause: string;
+    seek: string;
   };
 }
 
@@ -279,13 +274,7 @@ const EN: SiteStrings = {
     usernameLabel: "Username",
     emailLabel: "Email",
     notSet: "Not set",
-    testConnection: "Test Express connection",
-    contacting: "Contacting Express…",
     logout: "Log out",
-    verified: (name) => `Express verified you as ${name}.`,
-    badStatus: (status) => `Express answered ${status}. Is the API running?`,
-    unreachable: (url) =>
-      `Could not reach Express at ${url}. Is "npm run dev" running in backend/expressjs?`,
   },
   about: {
     title: "About Rangkai",
@@ -336,13 +325,12 @@ const EN: SiteStrings = {
   references: {
     title: "Gesture references",
     intro:
-      "A partial preview of the words Rangkai will understand — 8 confirmed examples to try in the Translation Studio. The full 32-word illustrated dictionary is still in progress.",
-    countNote: "Showing 8 of 32 starter words",
+      "Every word Rangkai understands — the full 32-word vocabulary to try in the Translation Studio. This page names the words; visual signing guidance for each word is still in progress.",
+    countNote: "Showing all 32 starter words",
     tryInStudio: "Try in Studio",
-    placeholderWord: (n) => `Word ${n} of 32`,
-    comingSoon: "Confirmed with the full dictionary",
-    moreSoon:
-      "The remaining 24 words and visual signing guidance for each word ship with the full illustrated dictionary — this page does not teach the signs yet.",
+    play: "Play",
+    pause: "Pause",
+    seek: "Seek",
   },
 };
 
@@ -473,13 +461,7 @@ const ID: SiteStrings = {
     usernameLabel: "Nama pengguna",
     emailLabel: "Surel",
     notSet: "Belum diatur",
-    testConnection: "Uji koneksi Express",
-    contacting: "Menghubungi Express…",
     logout: "Keluar",
-    verified: (name) => `Express memverifikasi Anda sebagai ${name}.`,
-    badStatus: (status) => `Express menjawab ${status}. Apakah API berjalan?`,
-    unreachable: (url) =>
-      `Tidak dapat menjangkau Express di ${url}. Apakah "npm run dev" berjalan di backend/expressjs?`,
   },
   about: {
     title: "Tentang Rangkai",
@@ -530,13 +512,12 @@ const ID: SiteStrings = {
   references: {
     title: "Referensi gestur",
     intro:
-      "Pratinjau sebagian kata-kata yang akan dipahami Rangkai — 8 contoh terkonfirmasi untuk dicoba di Studio Penerjemah. Kamus lengkap 32 kata bergambar masih dalam pengerjaan.",
-    countNote: "Menampilkan 8 dari 32 kata awal",
+      "Semua kata yang dipahami Rangkai — kosakata lengkap 32 kata untuk dicoba di Studio Penerjemah. Halaman ini mencantumkan kata-katanya; panduan isyarat visual untuk setiap kata masih dalam pengerjaan.",
+    countNote: "Menampilkan seluruh 32 kata awal",
     tryInStudio: "Coba di Studio",
-    placeholderWord: (n) => `Kata ${n} dari 32`,
-    comingSoon: "Dikonfirmasi bersama kamus lengkap",
-    moreSoon:
-      "24 kata sisanya dan panduan isyarat visual untuk setiap kata hadir bersama kamus lengkap bergambar — halaman ini belum mengajarkan isyarat.",
+    play: "Putar",
+    pause: "Jeda",
+    seek: "Geser",
   },
 };
 

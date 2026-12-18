@@ -3,6 +3,7 @@ import {
   idealCaptureConstraints,
   isLowResolution,
   LOW_RESOLUTION_WIDTH,
+  pickRecorderMimeType,
   readTrackDiagnostics,
 } from "./camera";
 
@@ -43,6 +44,23 @@ describe("readTrackDiagnostics", () => {
         },
       }),
     ).toBeNull();
+  });
+});
+
+describe("pickRecorderMimeType", () => {
+  it("prefers mp4 when supported", () => {
+    const recorder = { isTypeSupported: (type: string) => type === "video/mp4" };
+    (globalThis as Record<string, unknown>).MediaRecorder = recorder;
+    try {
+      expect(pickRecorderMimeType()).toBe("video/mp4");
+    } finally {
+      delete (globalThis as Record<string, unknown>).MediaRecorder;
+    }
+  });
+
+  it("returns empty when recording is unsupported", () => {
+    delete (globalThis as Record<string, unknown>).MediaRecorder;
+    expect(pickRecorderMimeType()).toBe("");
   });
 });
 

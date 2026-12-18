@@ -1,46 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { SITE_STRINGS } from "@/lib/site-strings";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLanguage } from "@/components/language-provider";
 
-type ApiState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "ok"; displayName: string | null; email: string | null }
-  | { status: "error"; message: string };
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-
 export default function ProfileView() {
   const { user, profile, loading, configError, signOutUser } = useAuth();
   const { language } = useLanguage();
-  const [api, setApi] = useState<ApiState>({ status: "idle" });
   const strings = SITE_STRINGS[language].profile;
-
-  async function testApiConnection() {
-    if (user === null) return;
-    setApi({ status: "loading" });
-    try {
-      const token = await user.getIdToken();
-      const response = await fetch(`${API_URL}/api/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) {
-        setApi({ status: "error", message: strings.badStatus(response.status) });
-        return;
-      }
-      const data = (await response.json()) as {
-        displayName: string | null;
-        email: string | null;
-      };
-      setApi({ status: "ok", displayName: data.displayName, email: data.email });
-    } catch {
-      setApi({ status: "error", message: strings.unreachable(API_URL) });
-    }
-  }
 
   return (
     <div className="bg-cloud">
@@ -98,25 +66,6 @@ export default function ProfileView() {
                   <dd className="font-medium break-all text-slate-900">{profile.email}</dd>
                 </div>
               </dl>
-
-              <button
-                type="button"
-                onClick={testApiConnection}
-                disabled={api.status === "loading"}
-                className="mt-4 w-full rounded-xl border border-lagoon/25 bg-white px-4 py-2.5 text-sm font-semibold text-lagoon-deep transition-colors hover:bg-mint/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {api.status === "loading" ? strings.contacting : strings.testConnection}
-              </button>
-              {api.status === "ok" && (
-                <p role="status" className="mt-2 rounded-xl bg-mint/60 px-4 py-2.5 text-sm text-lagoon-deep">
-                  {strings.verified(api.displayName ?? api.email ?? strings.notSet)}
-                </p>
-              )}
-              {api.status === "error" && (
-                <p role="alert" className="mt-2 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">
-                  {api.message}
-                </p>
-              )}
 
               <button
                 type="button"

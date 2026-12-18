@@ -6,6 +6,7 @@ import type { TrackDiagnostics } from "@/lib/camera";
 import {
   idealCaptureConstraints,
   isLowResolution,
+  pickRecorderMimeType,
   readTrackDiagnostics,
 } from "@/lib/camera";
 
@@ -20,18 +21,7 @@ interface WebcamCaptureProps {
   onVideoReady: (video: CapturedVideo | null) => void;
 }
 
-function pickMimeType(): string {
-  if (typeof MediaRecorder === "undefined") return "";
-  // Prefer MP4: the inference service decodes any container by content,
-  // but MP4 matches its documented contract on supporting browsers.
-  const candidates = [
-    "video/mp4",
-    "video/webm;codecs=vp9",
-    "video/webm;codecs=vp8",
-    "video/webm",
-  ];
-  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
-}
+
 
 function formatElapsed(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
@@ -43,9 +33,15 @@ function formatElapsed(ms: number): string {
 const buttonBase =
   "rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon disabled:cursor-not-allowed disabled:opacity-50";
 
+// Dataset gestures complete in ~2-3 s; 5 s leaves reaction margin while
+// bounding the idle tail that dilutes the model's temporal vote.
+const RECORD_SECONDS = 5;
+const COUNTDOWN_FROM = 3;
+
 export default function WebcamCapture({ strings, onVideoReady }: WebcamCaptureProps) {
   const [cameraOn, setCameraOn] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -56,6 +52,8 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const callbacksRef = useRef({ onVideoReady });
 
@@ -63,10 +61,14 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
     callbacksRef.current.onVideoReady = onVideoReady;
   });
 
-  // Full cleanup on unmount: stop recorder, camera tracks, timer, object URL.
+  // Full cleanup on unmount: stop recorder, camera tracks, timers, object URL.
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
+      if (countdownRef.current !== null) {
+        window.clearInterval(countdownRef.current);
+      }
+      if (autoStopRef.current !== null) window.clearTimeout(autoStopRef.current);
       if (
         recorderRef.current !== null &&
         recorderRef.current.state !== "inactive"
@@ -84,6 +86,21 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+  }
+
+  function clearCountdown() {
+    if (countdownRef.current !== null) {
+      window.clearInterval(countdownRef.current);
+      countdownRef.current = null;
+    }
+    setCountdown(null);
+  }
+
+  function clearAutoStop() {
+    if (autoStopRef.current !== null) {
+      window.clearTimeout(autoStopRef.current);
+      autoStopRef.current = null;
     }
   }
 
@@ -126,6 +143,8 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
     if (recorderRef.current !== null && recorderRef.current.state !== "inactive") {
       recorderRef.current.stop();
     }
+    clearCountdown();
+    clearAutoStop();
     stopTimer();
     setRecording(false);
     stopTracks();
@@ -143,10 +162,30 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
       setError(strings.recording.failed);
       return;
     }
+    // Brief countdown so the signer can settle into the framing guide
+    // before the fixed-length capture begins.
+    setCountdown(COUNTDOWN_FROM);
+    let remaining = COUNTDOWN_FROM;
+    countdownRef.current = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearCountdown();
+        beginRecording();
+      } else {
+        setCountdown(remaining);
+      }
+    }, 1000);
+  }
+
+  function beginRecording() {
+    if (streamRef.current === null) {
+      setError(strings.recording.needsCamera);
+      return;
+    }
     try {
       chunksRef.current = [];
       const recorder = new MediaRecorder(streamRef.current, {
-        mimeType: pickMimeType() || undefined,
+        mimeType: pickRecorderMimeType() || undefined,
       });
       recorderRef.current = recorder;
       recorder.ondataavailable = (event: BlobEvent) => {
@@ -154,11 +193,13 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
       };
       recorder.onerror = () => {
         stopTimer();
+        clearAutoStop();
         setRecording(false);
         setError(strings.recording.failed);
       };
       recorder.onstop = () => {
         stopTimer();
+        clearAutoStop();
         setRecording(false);
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType });
         if (previewUrlRef.current !== null) {
@@ -181,12 +222,20 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
         () => setElapsed(Date.now() - startedAt),
         250,
       );
+      // Fixed-length capture: manual stop stays available, but idle tails
+      // can no longer run long enough to outvote the gesture frames.
+      autoStopRef.current = setTimeout(() => {
+        if (recorderRef.current !== null && recorderRef.current.state !== "inactive") {
+          recorderRef.current.stop();
+        }
+      }, RECORD_SECONDS * 1000);
     } catch {
       setError(strings.recording.failed);
     }
   }
 
   function stopRecording() {
+    clearCountdown();
     if (recorderRef.current !== null && recorderRef.current.state !== "inactive") {
       recorderRef.current.stop();
     }
@@ -217,6 +266,19 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
             {strings.camera.off}
           </p>
         )}
+        {cameraOn && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 grid place-items-center"
+          >
+            <div className="h-4/5 w-3/5 rounded-3xl border-2 border-dashed border-white/50" />
+          </div>
+        )}
+        {countdown !== null && (
+          <p className="absolute inset-0 grid place-items-center bg-black/40 text-6xl font-bold text-white">
+            {countdown}
+          </p>
+        )}
         {recording && (
           <p className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white">
             <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-red-500" />
@@ -226,10 +288,17 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
       </div>
 
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-slate-600">
-        {recording
-          ? `${strings.recording.active} · ${formatElapsed(elapsed)}`
-          : ""}
+        {countdown !== null
+          ? `${strings.recording.getReady} · ${countdown}`
+          : recording
+            ? `${strings.recording.active} · ${formatElapsed(elapsed)}`
+            : ""}
       </p>
+      {cameraOn && (
+        <p className="mt-1 text-xs text-slate-500">
+          {strings.camera.framingHint} {strings.recording.autoStopNote}
+        </p>
+      )}
 
       {error !== null && (
         <p role="alert" className="mt-1 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">
@@ -268,13 +337,13 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
             {strings.camera.start}
           </button>
         )}
-        {recording ? (
+        {recording || countdown !== null ? (
           <button
             type="button"
             onClick={stopRecording}
             className={`${buttonBase} bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600`}
           >
-            {strings.recording.stop}
+            {countdown !== null ? strings.recording.cancel : strings.recording.stop}
           </button>
         ) : (
           <button
@@ -328,6 +397,9 @@ export default function WebcamCapture({ strings, onVideoReady }: WebcamCapturePr
             aria-label={strings.recording.preview}
             className="mt-2 aspect-video w-full rounded-2xl bg-slate-900"
           />
+          <p className="mt-2 text-sm font-medium text-lagoon-deep">
+            {strings.recording.ready}
+          </p>
         </div>
       )}
     </div>

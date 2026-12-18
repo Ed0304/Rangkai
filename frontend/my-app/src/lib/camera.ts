@@ -48,3 +48,19 @@ export function readTrackDiagnostics(
 export function isLowResolution(diag: TrackDiagnostics | null): boolean {
   return diag !== null && diag.width !== undefined && diag.width < LOW_RESOLUTION_WIDTH;
 }
+
+/**
+ * Best-effort recorder MIME type, shared by clip and live capture.
+ * Prefer MP4: the inference service decodes any container by content,
+ * but MP4 matches its documented contract on supporting browsers.
+ */
+export function pickRecorderMimeType(): string {
+  if (typeof MediaRecorder === "undefined") return "";
+  const candidates = [
+    "video/mp4",
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+    "video/webm",
+  ];
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
+}

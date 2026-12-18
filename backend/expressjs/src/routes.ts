@@ -1,5 +1,6 @@
 import { Response, Router } from "express";
 import { AuthenticatedRequest, requireAuth } from "./middleware/requireAuth";
+import { referenceVideoHandler } from "./services/referenceVideos";
 import {
   predictErrorHandler,
   predictHandler,
@@ -104,6 +105,10 @@ router.patch("/profile", (_req, res) =>{
 // never written to disk) and forwards it to the FastAPI inference service.
 // Requires `Authorization: Bearer <token>`.
 router.post("/predict", requireAuth, predictUpload.single("video"), predictHandler);
+
+// Public reference clips for the references page: streams the team
+// member's recorded video for one label. Local files only; 404 when absent.
+router.get("/reference-videos/:label", referenceVideoHandler);
 
 // Must stay last: maps prediction-pipeline and upload errors to safe
 // responses. Other routes handle errors inline and never reach it.

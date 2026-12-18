@@ -153,6 +153,9 @@ export default function VideoUpload({ strings, onVideoReady }: VideoUploadProps)
             aria-label={strings.upload.preview}
             className="mt-2 aspect-video w-full rounded-2xl bg-slate-900"
           />
+          <p className="mt-2 text-sm font-medium text-lagoon-deep">
+            {strings.upload.ready}
+          </p>
         </div>
       )}
 

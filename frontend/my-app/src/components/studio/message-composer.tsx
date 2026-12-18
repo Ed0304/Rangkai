@@ -1,5 +1,6 @@
 "use client";
 
+import type { RefObject } from "react";
 import type { StudioStrings } from "@/lib/studio-strings";
 
 export type SaveState = "idle" | "saving" | "saved" | "error" | "signedOut";
@@ -12,6 +13,10 @@ interface MessageComposerProps {
   canSave: boolean;
   saveState: SaveState;
   onSave: () => void;
+  textareaRef: RefObject<HTMLTextAreaElement | null>;
+  notice: string | null;
+  canUndoAdd: boolean;
+  onUndoAdd: () => void;
 }
 
 function splitWords(message: string): string[] {
@@ -26,6 +31,10 @@ export default function MessageComposer({
   canSave,
   saveState,
   onSave,
+  textareaRef,
+  notice,
+  canUndoAdd,
+  onUndoAdd,
 }: MessageComposerProps) {
   const words = splitWords(message);
 
@@ -39,9 +48,12 @@ export default function MessageComposer({
       className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 id="composer-heading" className="text-lg font-semibold text-slate-900">
-          {strings.composer.title}
-        </h2>
+        <div>
+          <h2 id="composer-heading" className="text-lg font-semibold text-slate-900">
+            {strings.composer.title}
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">{strings.composer.guide}</p>
+        </div>
         <button
           type="button"
           onClick={onClear}
@@ -93,6 +105,7 @@ export default function MessageComposer({
       </label>
       <textarea
         id="studio-message"
+        ref={textareaRef}
         value={message}
         onChange={(event) => onMessageChange(event.target.value)}
         placeholder={strings.composer.placeholder}
@@ -102,7 +115,20 @@ export default function MessageComposer({
       <p className="mt-2 text-xs text-slate-500">
         {words.length} {strings.composer.words}
       </p>
-      <div className="mt-3 flex items-center gap-3">
+      {notice !== null && (
+        <p className="mt-2 text-sm font-medium text-lagoon-deep" role="status">
+          {notice}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={onUndoAdd}
+          disabled={!canUndoAdd}
+          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {strings.composer.undoAdd}
+        </button>
         <button
           type="button"
           onClick={onSave}
