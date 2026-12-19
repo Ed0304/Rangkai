@@ -1,6 +1,12 @@
-# Deploy shim for Railway/nixpacks: this repo is a monorepo, and the FastAPI
-# service builds from the repo root so `rangkai-ai` stays importable. This
-# file exists only so the Python provider is auto-detected; all real
-# dependencies live in backend/fastapi/requirements.txt. Local Python
-# development ignores this file (use each component's own requirements).
--r backend/fastapi/requirements.txt
+# Deploy shim for Railway/Railpack: this repo is a monorepo, and the FastAPI
+# service builds from the repo root so `rangkai-ai` stays importable.
+# Railpack's install step copies ONLY this file before running
+# `pip install -r requirements.txt`, so it must not `-r` include other files.
+# Keep in sync with backend/fastapi/requirements.txt. torch/torchvision are
+# installed (CPU wheels) by the service build command, so they are omitted here.
+fastapi
+uvicorn
+python-multipart
+opencv-python-headless
+pillow
+numpy
