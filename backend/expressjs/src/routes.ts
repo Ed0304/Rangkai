@@ -14,6 +14,20 @@ import {
   getMessageById,
   listMessages,
 } from "./services/messages";
+import {
+  TelegramConflictError,
+  TelegramNotFoundError,
+  TelegramUpstreamError,
+  TelegramValidationError,
+  completePairing,
+  createPairingToken,
+  getTelegramStatus,
+  parseStartUpdate,
+  pairingDeepLink,
+  queueTelegramSend,
+  unlinkTelegram,
+  webhookSecretValid,
+} from "./services/telegram";
 
 export const router = Router();
 
@@ -26,6 +40,14 @@ function handleServiceError(res: Response, err: unknown): void {
     res.status(400).json({ error: err.message });
   } else if (err instanceof MessageNotFoundError) {
     res.status(404).json({ error: err.message });
+  } else if (err instanceof TelegramValidationError) {
+    res.status(400).json({ error: err.message });
+  } else if (err instanceof TelegramNotFoundError) {
+    res.status(404).json({ error: err.message });
+  } else if (err instanceof TelegramConflictError) {
+    res.status(409).json({ error: err.message });
+  } else if (err instanceof TelegramUpstreamError) {
+    res.status(err.status).json({ error: err.message });
   } else {
     console.error("Unexpected service error:", err);
     res.status(500).json({ error: "Internal server error." });
@@ -109,6 +131,74 @@ router.post("/predict", requireAuth, predictUpload.single("video"), predictHandl
 // Public reference clips for the references page: streams the team
 // member's recorded video for one label. Local files only; 404 when absent.
 router.get("/reference-videos/:label", referenceVideoHandler);
+
+// Telegram messaging MVP: pairing links, connection status, sending, and
+// the Telegram update webhook. Pairing and sending bind to the verified
+// token UID; the destination chat ID always comes from Firestore, never
+// from client input.
+router.post("/messaging/telegram/pair", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const botUsername = process.env.TELEGRAM_BOT_USERNAME ?? "";
+    if (botUsername.length === 0) {
+      res.status(500).json({ error: "Telegram is not configured on this server." });
+      return;
+    }
+    const { token, expiresAt } = await createPairingToken(req.user?.uid ?? "");
+    res.status(201).json({ deepLink: pairingDeepLink(botUsername, token), expiresAt });
+  } catch (err) {
+    handleServiceError(res, err);
+  }
+});
+
+router.get("/messaging/telegram/status", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    res.json(await getTelegramStatus(req.user?.uid ?? ""));
+  } catch (err) {
+    handleServiceError(res, err);
+  }
+});
+
+router.delete("/messaging/telegram/unlink", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    await unlinkTelegram(req.user?.uid ?? "");
+    res.status(204).end();
+  } catch (err) {
+    handleServiceError(res, err);
+  }
+});
+
+router.post("/messaging/telegram/send", requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await queueTelegramSend(
+      { text: req.body?.text, confirmed: req.body?.confirmed },
+      req.user?.uid ?? "",
+    );
+    res.json(result);
+  } catch (err) {
+    handleServiceError(res, err);
+  }
+});
+
+// Sole Telegram update consumer: validates the secret-token header, then
+// consumes /start pairing payloads. Always answers 200 after auth so
+// Telegram does not retry malformed or stale updates.
+router.post("/messaging/telegram/updates", async (req, res) => {
+  try {
+    if (!webhookSecretValid(req.header("X-Telegram-Bot-Api-Secret-Token"))) {
+      res.status(401).json({ error: "Invalid webhook secret." });
+      return;
+    }
+    const payload = parseStartUpdate(req.body);
+    if (payload === null) {
+      res.json({ ok: true, ignored: true });
+      return;
+    }
+    const result = await completePairing(payload);
+    res.json({ ok: true, paired: result.paired, reason: result.reason });
+  } catch (err) {
+    handleServiceError(res, err);
+  }
+});
 
 // Must stay last: maps prediction-pipeline and upload errors to safe
 // responses. Other routes handle errors inline and never reach it.

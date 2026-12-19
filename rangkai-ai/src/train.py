@@ -113,7 +113,14 @@ def run_epoch(model: nn.Module, loader: DataLoader, device: torch.device,
             n = target.size(0)
             total_loss += loss.item() * n
             total_n += n
-            preds += log_probs.argmax(dim=-1).cpu().tolist()
+            if training:
+                preds += log_probs.argmax(dim=-1).cpu().tolist()
+            else:
+                # Canonical eval decision (Phase 2): the same mean-of-probs
+                # rule serving uses, via the shared model method. Training
+                # loss above still uses mean log-probs (frozen objective).
+                preds += (model.predict_video_proba(video)
+                          .argmax(dim=-1).cpu().tolist())
             labels += batch["label"].tolist()
             signers += batch["signer"].tolist()
     return total_loss / total_n, preds, labels, signers

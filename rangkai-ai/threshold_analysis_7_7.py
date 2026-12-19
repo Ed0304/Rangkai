@@ -41,6 +41,49 @@ MARGIN_GRID = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40)
 DEFAULT_CONF, DEFAULT_MARGIN = 0.50, 0.20
 
 
+def build_threshold_grid(preds: list[dict], conf_grid: tuple,
+                         margin_grid: tuple) -> list[dict]:
+    """Pure threshold sweep over stored video-level predictions.
+
+    Each pred: {"confidence": float, "margin": float, "correct": 0/1}.
+    Phase 2 fix: correct_rejected/incorrect_rejected were swapped
+    (the old code summed incorrect videos into correct_rejected).
+    Column invariants are asserted per row so a recurrence fails loudly.
+    """
+    n_total = len(preds)
+    n_incorrect = sum(1 - p["correct"] for p in preds)
+    grid = []
+    for mc in conf_grid:
+        for mm in margin_grid:
+            acc = [p for p in preds
+                   if p["confidence"] >= mc and p["margin"] >= mm]
+            rej = [p for p in preds if p not in acc]
+            ca = sum(p["correct"] for p in acc)
+            ia = len(acc) - ca
+            cr = sum(p["correct"] for p in rej)
+            ir = len(rej) - cr
+            assert ca + ia + cr + ir == n_total, (mc, mm)
+            assert ia + ir == n_incorrect, (mc, mm)
+            assert ca + cr == n_total - n_incorrect, (mc, mm)
+            grid.append({
+                "min_confidence": mc,
+                "min_margin": mm,
+                "total": n_total,
+                "accepted": len(acc),
+                "rejected": len(rej),
+                "correct_accepted": ca,
+                "incorrect_accepted": ia,
+                "correct_rejected": cr,
+                "incorrect_rejected": ir,
+                "coverage": len(acc) / n_total,
+                "accepted_accuracy": (ca / len(acc)) if acc else None,
+                "baseline_accuracy": (n_total - n_incorrect) / n_total,
+                "correct_retention": (ca / (n_total - n_incorrect))
+                if n_incorrect < n_total else None,
+            })
+    return grid
+
+
 def main() -> int:
     with open(DATASET / "splits" / "val.csv", newline="") as fh:
         rows = list(csv.DictReader(fh))
@@ -95,31 +138,7 @@ def main() -> int:
     n_correct = sum(p["correct"] for p in preds)
     print(f"BASELINE accuracy: {n_correct}/{n_total} = {n_correct / n_total:.4f}", flush=True)
 
-    grid = []
-    for mc in CONF_GRID:
-        for mm in MARGIN_GRID:
-            acc = [p for p in preds
-                   if p["confidence"] >= mc and p["margin"] >= mm]
-            rej = [p for p in preds if p not in acc]
-            ca = sum(p["correct"] for p in acc)
-            ia = len(acc) - ca
-            cr = sum(1 - p["correct"] for p in rej)
-            ir = len(rej) - cr
-            grid.append({
-                "min_confidence": mc,
-                "min_margin": mm,
-                "total": n_total,
-                "accepted": len(acc),
-                "rejected": len(rej),
-                "correct_accepted": ca,
-                "incorrect_accepted": ia,
-                "correct_rejected": cr,
-                "incorrect_rejected": ir,
-                "coverage": len(acc) / n_total,
-                "accepted_accuracy": (ca / len(acc)) if acc else None,
-                "baseline_accuracy": n_correct / n_total,
-                "correct_retention": (ca / n_correct) if n_correct else None,
-            })
+    grid = build_threshold_grid(preds, CONF_GRID, MARGIN_GRID)
     with open(OUT_DIR / "threshold_grid_results.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(grid[0].keys()))
         w.writeheader()

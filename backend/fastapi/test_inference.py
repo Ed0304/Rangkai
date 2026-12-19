@@ -2,7 +2,8 @@
 
 Covers: readiness state, valid MP4 inference against known val labels,
 invalid/empty/corrupt/oversized uploads, preprocessing equivalence with the
-training pipeline, single model load, and error-response safety.
+training pipeline, single model load, error-response safety, canonical
+aggregation consistency (Phase 2), gate behavior, and threshold-grid columns.
 
 Sync-only by design: this sandbox forbids socket creation, so neither uvicorn
 nor Starlette TestClient (both need an asyncio event loop) can run here. The
@@ -36,8 +37,12 @@ from fastapi import HTTPException
 from PIL import Image
 
 import app as service
-from src.dataset import eval_video_transform
+from src.dataset import BisindoVideoDataset, eval_video_transform
+from src.model import aggregate_video_proba
 from src.preprocessing import resize_short_side, sample_frame_indices
+from src.train import run_epoch
+from threshold_analysis_7_7 import build_threshold_grid
+from torch.utils.data import DataLoader, Subset
 
 DATASET = ROOT / "rangkai-ai" / "dataset"
 PASS, FAIL = "PASS", "FAIL"
@@ -256,6 +261,58 @@ def main() -> int:
     check("tensor is normalized (not 0-1 pixels)",
           bool((via_service.min() < 0.0) and (via_service.max() <= 3.0)),
           f"min={via_service.min():.2f} max={via_service.max():.2f}")
+
+    # 7. Phase 2: canonical aggregation consistency, gate, grid columns.
+    ds = BisindoVideoDataset("val", seed=42)
+    for v in videos:
+        idx = next(i for i, e in enumerate(ds.videos)
+                   if e["video_file"] == v["file"])
+        batch = ds[idx]["video"].unsqueeze(0).to(service._state["device"])
+        with torch.no_grad():
+            probs = aggregate_video_proba(
+                service._state["model"].forward_frame_logits(batch))[0].cpu()
+        offline_label = int(probs.argmax())
+        offline_conf = float(probs[offline_label])
+        check(f"video probs normalized ({v['gloss']})",
+              abs(float(probs.sum()) - 1.0) < 1e-5,
+              f"sum={float(probs.sum()):.6f}")
+        out = service.infer_video((DATASET / v["file"]).read_bytes())
+        check(f"offline-vs-serving class match ({v['gloss']})",
+              offline_label == out["label"])
+        check(f"offline-vs-serving conf close ({v['gloss']})",
+              abs(offline_conf - out["confidence"]) < 0.15,
+              f"offline={offline_conf:.4f} serve={out['confidence']}")
+    # run_epoch eval path uses the canonical rule end to end.
+    idx0 = next(i for i, e in enumerate(ds.videos)
+                if e["video_file"] == videos[0]["file"])
+    loader = DataLoader(Subset(ds, [idx0]), batch_size=1)
+    _, rpreds, _, _ = run_epoch(service._state["model"], loader,
+                                service._state["device"], None)
+    out0b = service.infer_video((DATASET / videos[0]["file"]).read_bytes())
+    check("run_epoch eval matches serving label", rpreds[0] == out0b["label"])
+    # Gate behavior incl. boundaries and low-confidence edges.
+    gate = service.decide_would_accept
+    th = {"min_confidence": 0.5, "min_margin": 0.2}
+    check("gate accepts confident read", gate(0.9, 0.5, th) is True)
+    check("gate boundary inclusive", gate(0.5, 0.2, th) is True)
+    check("gate rejects low confidence", gate(0.4999, 0.2, th) is False)
+    check("gate rejects low margin", gate(0.5, 0.1999, th) is False)
+    check("gate rejects uniform read", gate(1 / 32, 0.0, th) is False)
+    check("gate rejects zero read", gate(0.0, 0.0, th) is False)
+    # Grid columns: asymmetric rejected mix catches a correct/incorrect swap.
+    synth = [
+        {"confidence": 0.9, "margin": 0.5, "correct": 1},
+        {"confidence": 0.9, "margin": 0.5, "correct": 0},
+        {"confidence": 0.1, "margin": 0.0, "correct": 1},
+        {"confidence": 0.1, "margin": 0.0, "correct": 1},
+        {"confidence": 0.1, "margin": 0.0, "correct": 0},
+    ]
+    grow = build_threshold_grid(synth, (0.5,), (0.2,))[0]
+    check("grid columns correct",
+          (grow["correct_accepted"], grow["incorrect_accepted"],
+           grow["correct_rejected"], grow["incorrect_rejected"]) == (1, 1, 2, 1),
+          str({k: grow[k] for k in ("correct_accepted", "incorrect_accepted",
+                                    "correct_rejected", "incorrect_rejected")}))
 
     n_fail = sum(1 for s, _ in results if s == FAIL)
     print(f"RESULT: {len(results) - n_fail}/{len(results)} checks passed.", flush=True)

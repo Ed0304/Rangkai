@@ -19,6 +19,7 @@ import {
   undoInsertion,
 } from "@/lib/studio-message";
 import { saveMessage } from "@/lib/messages";
+import TelegramPanel from "@/components/studio/telegram-panel";
 import type { SaveState } from "@/components/studio/message-composer";
 import { UserMessageHistory } from "@/components/studio/message-history";
 import type { CapturedVideo } from "@/components/studio/webcam-capture";
@@ -424,6 +425,15 @@ export default function StudioView() {
             notice={notice}
             canUndoAdd={lastInsert !== null && canUndoInsertion(message, lastInsert)}
             onUndoAdd={handleUndoAdd}
+          />
+        </div>
+
+        <div className="mt-4">
+          <TelegramPanel
+            key={user?.uid ?? "signed-out"}
+            strings={strings.telegram}
+            user={user}
+            message={message}
           />
         </div>
 

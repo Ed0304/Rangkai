@@ -30,6 +30,10 @@ describe("message route protection", () => {
     ["GET", "/messages/:id"],
     ["DELETE", "/messages/:id"],
     ["POST", "/predict"],
+    ["POST", "/messaging/telegram/pair"],
+    ["GET", "/messaging/telegram/status"],
+    ["DELETE", "/messaging/telegram/unlink"],
+    ["POST", "/messaging/telegram/send"],
   ])("%s %s requires Firebase auth", (method, path) => {
     const route = protectedRoutes().find((r) => r.method === method && r.path === path);
     expect(route, `${method} ${path} is not registered`).toBeDefined();

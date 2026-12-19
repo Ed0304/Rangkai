@@ -128,6 +128,26 @@ export interface StudioStrings {
     words: string;
     removeWord: (word: string) => string;
   };
+  telegram: {
+    title: string;
+    guide: string;
+    signInRequired: string;
+    connect: string;
+    connecting: string;
+    openTelegram: string;
+    pairingHint: string;
+    paired: string;
+    checkAgain: string;
+    connected: string;
+    unlink: string;
+    unlinking: string;
+    confirmSend: string;
+    sending: string;
+    delivered: string;
+    failed: string;
+    retry: string;
+    notLinkedHint: string;
+  };
 }
 
 export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
@@ -290,6 +310,26 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       words: "words",
       removeWord: (word) => `Remove "${word}"`,
     },
+    telegram: {
+      title: "Telegram delivery",
+      guide: "Link Telegram once, then send your confirmed message to yourself.",
+      signInRequired: "Sign in to link Telegram.",
+      connect: "Connect Telegram",
+      connecting: "Creating pairing link…",
+      openTelegram: "Open Telegram to pair",
+      pairingHint: "Press START in Telegram, then come back and check again. The link expires in 15 minutes.",
+      paired: "Telegram linked.",
+      checkAgain: "I pressed START — check again",
+      connected: "Telegram connected",
+      unlink: "Disconnect",
+      unlinking: "Disconnecting…",
+      confirmSend: "Confirm and Send",
+      sending: "Sending…",
+      delivered: "Delivered to Telegram.",
+      failed: "Delivery failed. Nothing was sent twice — try again.",
+      retry: "Try again",
+      notLinkedHint: "Link Telegram above before sending.",
+    },
   },
   id: {
     title: "Studio Penerjemah",
@@ -451,6 +491,26 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       empty: "Belum ada kata. Tambahkan prediksi untuk memulai.",
       words: "kata",
       removeWord: (word) => `Hapus "${word}"`,
+    },
+    telegram: {
+      title: "Pengiriman Telegram",
+      guide: "Tautkan Telegram sekali, lalu kirim pesan terkonfirmasi Anda.",
+      signInRequired: "Masuk untuk menautkan Telegram.",
+      connect: "Hubungkan Telegram",
+      connecting: "Membuat tautan penautan…",
+      openTelegram: "Buka Telegram untuk menautkan",
+      pairingHint: "Tekan MULAI di Telegram, lalu kembali dan periksa lagi. Tautan kedaluwarsa dalam 15 menit.",
+      paired: "Telegram tertaut.",
+      checkAgain: "Saya sudah menekan MULAI — periksa lagi",
+      connected: "Telegram terhubung",
+      unlink: "Putuskan",
+      unlinking: "Memutuskan…",
+      confirmSend: "Konfirmasi dan Kirim",
+      sending: "Mengirim…",
+      delivered: "Terkirim ke Telegram.",
+      failed: "Pengiriman gagal. Tidak ada yang terkirim ganda — coba lagi.",
+      retry: "Coba lagi",
+      notLinkedHint: "Tautkan Telegram di atas sebelum mengirim.",
     },
   },
 };

@@ -119,23 +119,6 @@ export interface SiteStrings {
     steps: string[];
     scopeNote: string;
   };
-  demo: {
-    title: string;
-    subtitle: string;
-    qualityNote: string;
-    mockBadge: string;
-    start: string;
-    stop: string;
-    cameraOff: string;
-    watching: string;
-    idle: string;
-    denied: string;
-    notFound: string;
-    unsupported: string;
-    generic: string;
-    liveLabel: string;
-    privacyNotice: string;
-  };
   references: {
     title: string;
     intro: string;
@@ -226,7 +209,7 @@ const EN: SiteStrings = {
           "Check the word and its confidence, then append it to your message.",
       },
       {
-        title: "Edit and finish",
+        title: "Copy and finish",
         description:
           "Fix mistakes by removing word chips or typing in the composer, then copy your message anywhere.",
       },
@@ -286,7 +269,7 @@ const EN: SiteStrings = {
       "Beyond communication, Rangkai also hopes to encourage greater awareness and appreciation of BISINDO.",
     ],
     status:
-      "Current status: this build is an interface preview with simulated predictions. The recognition model, dataset, consent flow, and evaluation plan are tracked separately and are not confirmed by these pages.",
+      "Current status: gesture recognition is live in the Translation Studio. The model, dataset, consent flow, and evaluation plan are tracked separately.",
     closing: "Rangkai — Connecting gestures, creating understanding.",
   },
   instructions: {
@@ -294,38 +277,17 @@ const EN: SiteStrings = {
     steps: [
       "Check Gesture references to see which isolated BISINDO words Rangkai understands.",
       "In the Translation Studio, pick Webcam to record a gesture, or Upload video to use an MP4, WebM, or MOV clip (up to 50 MB).",
-      "Record one clear gesture — or select your file — then press Analyze video. Predictions are currently simulated, not model output.",
+      "Record one clear gesture — or select your file — then press Analyze video. The model analyzes your clip and returns the predicted word.",
       "Review the predicted word and its confidence; re-record and analyze again if it looks wrong.",
       "Press Append to message to add the word, and edit the text freely in the message composer.",
     ],
     scopeNote:
-      "That is the full flow in this version: on-screen buttons only, no gesture shortcuts, and no saved-message library — your composed message stays on the Studio page until you copy it.",
-  },
-  demo: {
-    title: "Preview the interface",
-    subtitle:
-      "Turn on your webcam to see how the recognition feed will look. The words are simulated on a timer — this demo cannot judge recognition quality because the model is not connected yet.",
-    qualityNote:
-      "Not a quality test: the words here are random mock words. Real recognition quality can only be judged in a small consented pilot once the model is connected.",
-    mockBadge: "Simulated demo — mock words, not model output",
-    start: "Turn webcam on",
-    stop: "Turn webcam off",
-    cameraOff: "Webcam is off",
-    watching: "Watching for gestures…",
-    idle: "Turn on the webcam to begin.",
-    denied:
-      "Camera permission was denied. Allow access in your browser, then try again.",
-    notFound: "No camera was found on this device.",
-    unsupported: "This browser does not support camera access.",
-    generic: "Could not start the camera. Please try again.",
-    liveLabel: "Live simulated predictions",
-    privacyNotice:
-      "Privacy: this preview stays in your browser and the words shown are simulated — no video is recorded or sent anywhere.",
+      "That is the full flow in this version: on-screen buttons only, no gesture shortcuts. You can also save messages to your account, and send confirmed text through Telegram once you link it.",
   },
   references: {
     title: "Gesture references",
     intro:
-      "Every word Rangkai understands — the full 32-word vocabulary to try in the Translation Studio. This page names the words; visual signing guidance for each word is still in progress.",
+      "Every word Rangkai understands — the full 32-word vocabulary to try in the Translation Studio. Each card plays a recorded reference clip showing the sign.",
     countNote: "Showing all 32 starter words",
     tryInStudio: "Try in Studio",
     play: "Play",
@@ -413,7 +375,7 @@ const ID: SiteStrings = {
           "Periksa kata dan tingkat kepercayaannya, lalu tambahkan ke pesan Anda.",
       },
       {
-        title: "Sunting dan selesaikan",
+        title: "Salin dan selesaikan",
         description:
           "Perbaiki kesalahan dengan menghapus chip kata atau mengetik di penyusun, lalu salin pesan Anda ke mana pun.",
       },
@@ -473,7 +435,7 @@ const ID: SiteStrings = {
       "Selain komunikasi, Rangkai juga berharap dapat mendorong kesadaran dan apresiasi yang lebih besar terhadap BISINDO.",
     ],
     status:
-      "Status saat ini: build ini adalah pratinjau antarmuka dengan prediksi simulasi. Model pengenalan, dataset, alur persetujuan, dan rencana evaluasi dikelola terpisah dan tidak dipastikan oleh halaman-halaman ini.",
+      "Status saat ini: pengenalan gestur sudah live di Studio Penerjemah. Model, dataset, alur persetujuan, dan rencana evaluasi dikelola terpisah.",
     closing: "Rangkai — Menghubungkan gestur, menciptakan pemahaman.",
   },
   instructions: {
@@ -481,38 +443,17 @@ const ID: SiteStrings = {
     steps: [
       "Lihat Referensi gestur untuk mengetahui kata BISINDO terisolasi mana saja yang dipahami Rangkai.",
       "Di Studio Penerjemah, pilih Kamera web untuk merekam gestur, atau Unggah video untuk memakai klip MP4, WebM, atau MOV (hingga 50 MB).",
-      "Rekam satu gestur dengan jelas — atau pilih berkas Anda — lalu tekan Analisis video. Prediksi saat ini masih simulasi, bukan keluaran model.",
+      "Rekam satu gestur dengan jelas — atau pilih berkas Anda — lalu tekan Analisis video. Model menganalisis klip Anda dan menampilkan kata hasil prediksi.",
       "Periksa kata hasil prediksi dan tingkat kepercayaannya; rekam ulang dan analisis lagi bila terlihat salah.",
       "Tekan Tambah ke pesan untuk menambahkan kata, lalu sunting teks dengan bebas di penyusun pesan.",
     ],
     scopeNote:
-      "Itulah seluruh alur dalam versi ini: hanya tombol di layar, tanpa pintasan gestur, dan tanpa pustaka pesan tersimpan — pesan yang Anda susun tetap di halaman Studio sampai Anda menyalinnya.",
-  },
-  demo: {
-    title: "Pratinjau antarmuka",
-    subtitle:
-      "Nyalakan kamera web Anda untuk melihat tampilan umpan pengenalan. Kata-kata yang muncul adalah simulasi acak — demo ini tidak dapat menilai kualitas pengenalan karena model belum terhubung.",
-    qualityNote:
-      "Bukan uji kualitas: kata-kata di sini adalah kata tiruan acak. Kualitas pengenalan yang sebenarnya hanya dapat dinilai dalam pilot persetujuan kecil setelah model terhubung.",
-    mockBadge: "Demo simulasi — kata tiruan, bukan keluaran model",
-    start: "Nyalakan kamera web",
-    stop: "Matikan kamera web",
-    cameraOff: "Kamera web mati",
-    watching: "Mengamati gestur…",
-    idle: "Nyalakan kamera web untuk memulai.",
-    denied:
-      "Izin kamera ditolak. Izinkan akses di peramban Anda, lalu coba lagi.",
-    notFound: "Tidak ada kamera yang ditemukan di perangkat ini.",
-    unsupported: "Peramban ini tidak mendukung akses kamera.",
-    generic: "Tidak dapat menyalakan kamera. Silakan coba lagi.",
-    liveLabel: "Prediksi simulasi langsung",
-    privacyNotice:
-      "Privasi: pratinjau ini hanya ada di peramban Anda dan kata-kata yang tampil adalah simulasi — tidak ada video yang direkam atau dikirim ke mana pun.",
+      "Itulah seluruh alur dalam versi ini: hanya tombol di layar, tanpa pintasan gestur. Anda juga dapat menyimpan pesan ke akun Anda, dan mengirim teks terkonfirmasi melalui Telegram setelah menautkannya.",
   },
   references: {
     title: "Referensi gestur",
     intro:
-      "Semua kata yang dipahami Rangkai — kosakata lengkap 32 kata untuk dicoba di Studio Penerjemah. Halaman ini mencantumkan kata-katanya; panduan isyarat visual untuk setiap kata masih dalam pengerjaan.",
+      "Semua kata yang dipahami Rangkai — kosakata lengkap 32 kata untuk dicoba di Studio Penerjemah. Setiap kartu memutar klip referensi rekaman yang menunjukkan isyaratnya.",
     countNote: "Menampilkan seluruh 32 kata awal",
     tryInStudio: "Coba di Studio",
     play: "Putar",
