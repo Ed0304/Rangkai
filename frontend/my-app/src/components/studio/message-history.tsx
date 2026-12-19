@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import type { SavedMessage } from "@/lib/messages";
 import { deleteMessage, listMessages } from "@/lib/messages";
+import { getTelegramStatus, sendTelegram } from "@/lib/telegram";
 import type { StudioStrings } from "@/lib/studio-strings";
 
 export type HistoryStatus = "idle" | "loading" | "done" | "error";
@@ -13,8 +14,13 @@ interface MessageHistoryProps {
   status: HistoryStatus;
   items: SavedMessage[];
   deletingId: string | null;
+  linked: boolean;
+  sendingId: string | null;
+  sentIds: string[];
+  failedId: string | null;
   onRetry: () => void;
   onDelete: (id: string) => void;
+  onSend: (id: string) => void;
 }
 
 export function UserMessageHistory({
@@ -33,6 +39,10 @@ export function UserMessageHistory({
   const [items, setItems] = useState<SavedMessage[]>([]);
   const [status, setStatus] = useState<HistoryStatus>("loading");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [linked, setLinked] = useState(false);
+  const [sendingId, setSendingId] = useState<string | null>(null);
+  const [sentIds, setSentIds] = useState<string[]>([]);
+  const [failedId, setFailedId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,6 +62,22 @@ export function UserMessageHistory({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- getToken is stable per mount; refreshKey drives refetch.
   }, [refreshKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getTelegramStatus(getToken).then(
+      (telegram) => {
+        if (!cancelled) setLinked(telegram.linked);
+      },
+      () => {
+        if (!cancelled) setLinked(false);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- getToken is stable per mount.
+  }, []);
 
   async function handleRetry() {
     setStatus("loading");
@@ -76,14 +102,42 @@ export function UserMessageHistory({
     }
   }
 
+  // The click itself is the explicit per-send confirmation, same as the
+  // composer's Confirm and Send. One send at a time; the button disables
+  // while its request is in flight so double clicks cannot duplicate it.
+  async function handleSend(id: string) {
+    if (sendingId !== null) return;
+    const item = items.find((entry) => entry.id === id);
+    if (item === undefined || item.text.trim().length === 0) return;
+    setSendingId(id);
+    setFailedId(null);
+    try {
+      const result = await sendTelegram(item.text, getToken);
+      if (result.status === "delivered") {
+        setSentIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+      } else {
+        setFailedId(id);
+      }
+    } catch {
+      setFailedId(id);
+    } finally {
+      setSendingId(null);
+    }
+  }
+
   return (
     <MessageHistory
       strings={strings}
       status={status}
       items={items}
       deletingId={deletingId}
+      linked={linked}
+      sendingId={sendingId}
+      sentIds={sentIds}
+      failedId={failedId}
       onRetry={handleRetry}
       onDelete={handleDelete}
+      onSend={handleSend}
     />
   );
 }
@@ -93,8 +147,13 @@ export default function MessageHistory({
   status,
   items,
   deletingId,
+  linked,
+  sendingId,
+  sentIds,
+  failedId,
   onRetry,
   onDelete,
+  onSend,
 }: MessageHistoryProps) {
   return (
     <section
@@ -140,19 +199,46 @@ export default function MessageHistory({
                 <p className="mt-1 text-xs text-slate-500">
                   {new Date(item.createdAt).toLocaleString()}
                 </p>
+                {sendingId === item.id && (
+                  <p role="status" className="mt-1 text-xs font-semibold text-lagoon">
+                    {strings.messages.sending}
+                  </p>
+                )}
+                {sendingId !== item.id && sentIds.includes(item.id) && (
+                  <p role="status" className="mt-1 text-xs font-semibold text-lagoon">
+                    ✓ {strings.messages.sent}
+                  </p>
+                )}
+                {failedId === item.id && (
+                  <p role="alert" className="mt-1 text-xs font-semibold text-red-600">
+                    {strings.messages.sendFailed}
+                  </p>
+                )}
               </div>
-              <button
-                type="button"
-                disabled={deletingId === item.id}
-                onClick={() => {
-                  if (window.confirm(strings.messages.confirmDelete)) {
-                    onDelete(item.id);
-                  }
-                }}
-                className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {strings.messages.delete}
-              </button>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                {linked && (
+                  <button
+                    type="button"
+                    disabled={sendingId !== null}
+                    onClick={() => onSend(item.id)}
+                    className="rounded-lg px-2 py-1 text-xs font-semibold text-lagoon transition-colors hover:bg-mint/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagoon disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {strings.messages.sendViaTelegram}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={deletingId === item.id}
+                  onClick={() => {
+                    if (window.confirm(strings.messages.confirmDelete)) {
+                      onDelete(item.id);
+                    }
+                  }}
+                  className="rounded-lg px-2 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {strings.messages.delete}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

@@ -9,6 +9,7 @@ import {
   TelegramUpstreamError,
   TelegramValidationError,
   completePairing,
+  completePairingAndWelcome,
   createPairingToken,
   getTelegramStatus,
   parseStartUpdate,
@@ -216,6 +217,73 @@ describe("completePairing", () => {
     await expect(completePairing(payload)).resolves.toEqual({
       paired: false,
       reason: "chat-taken",
+    });
+  });
+});
+
+describe("completePairingAndWelcome", () => {
+  const payload = { token: "tok", chatId: CHAT };
+  const fresh = { uid: UID_A, used: false, expiresAt: new Date(Date.now() + 600_000).toISOString() };
+
+  function txWith(pairing: Record<string, unknown> | null) {
+    mockDb().collection = vi.fn().mockImplementation((name: string) => ({
+      doc: (id: string) => ({ id, kind: name === "telegram_pairings" ? "pairing" : "other" }),
+    }));
+    mockDb().runTransaction = vi.fn().mockImplementation(async (fn: (tx: unknown) => unknown) =>
+      fn({
+        get: vi.fn().mockImplementation(async (ref: { kind: string }) =>
+          snap(ref.kind === "pairing" ? pairing : null),
+        ),
+        set: vi.fn(),
+        update: vi.fn(),
+      }),
+    );
+  }
+
+  beforeEach(() => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-bot-token");
+  });
+
+  it("sends the welcome message after a successful pairing", async () => {
+    txWith(fresh);
+    const fetchFn = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, result: { message_id: 1 } }),
+    });
+    const result = await completePairingAndWelcome(payload, { fetchFn });
+    expect(result).toEqual({ paired: true, reason: "paired" });
+    const [url, options] = fetchFn.mock.calls[0] as [string, { body: string }];
+    expect(url).toBe("https://api.telegram.org/bottest-bot-token/sendMessage");
+    const body = JSON.parse(options.body) as Record<string, string>;
+    expect(body.chat_id).toBe(CHAT);
+    expect(body.text).toContain("tertaut");
+    expect(body.text).toContain("linked");
+  });
+
+  it("sends nothing when pairing fails", async () => {
+    txWith(null);
+    const fetchFn = vi.fn();
+    const result = await completePairingAndWelcome(payload, { fetchFn });
+    expect(result).toEqual({ paired: false, reason: "unknown-token" });
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it("keeps the pairing when the welcome send fails", async () => {
+    txWith(fresh);
+    const down = vi.fn().mockRejectedValue(new TypeError("down"));
+    await expect(completePairingAndWelcome(payload, { fetchFn: down })).resolves.toEqual({
+      paired: true,
+      reason: "paired",
+    });
+    const rejected = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({ ok: false, error_code: 403 }),
+    });
+    await expect(completePairingAndWelcome(payload, { fetchFn: rejected })).resolves.toEqual({
+      paired: true,
+      reason: "paired",
     });
   });
 });

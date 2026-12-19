@@ -9,11 +9,9 @@ dotenv.config();
 const app: Express = express();
 const PORT = process.env.PORT || 4000;
 
-app.use(cors(
-  {
-    origin: "http://localhost:3000", // TODO: Change when deploying to production
-  }
-));
+// Local default; production sets FRONTEND_URL to the deployed site origin.
+const FRONTEND_URL = process.env.FRONTEND_URL ?? "http://localhost:3000";
+app.use(cors({ origin: FRONTEND_URL }));
 app.use(cookieParser());
 app.use(express.json());
 app.use("/api", router);

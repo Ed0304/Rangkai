@@ -19,7 +19,7 @@ import {
   TelegramNotFoundError,
   TelegramUpstreamError,
   TelegramValidationError,
-  completePairing,
+  completePairingAndWelcome,
   createPairingToken,
   getTelegramStatus,
   parseStartUpdate,
@@ -193,7 +193,7 @@ router.post("/messaging/telegram/updates", async (req, res) => {
       res.json({ ok: true, ignored: true });
       return;
     }
-    const result = await completePairing(payload);
+    const result = await completePairingAndWelcome(payload);
     res.json({ ok: true, paired: result.paired, reason: result.reason });
   } catch (err) {
     handleServiceError(res, err);

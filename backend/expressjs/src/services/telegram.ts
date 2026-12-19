@@ -193,6 +193,25 @@ export async function completePairing(payload: StartPayload): Promise<PairingRes
   });
 }
 
+// Static bilingual welcome: the bot speaks first only here, right after a
+// successful pairing. No user data is interpolated.
+export const PAIRING_WELCOME_MESSAGE =
+  "Halo! Akun Rangkai Anda sudah tertaut. Pesan yang Anda konfirmasi di Studio Penerjemah akan tiba di chat ini.\n\n" +
+  "Hello! Your Rangkai account is linked. Messages you confirm in Translation Studio will arrive in this chat.";
+
+// Pairs, then welcomes. The welcome is best-effort: if Telegram rejects
+// it, the pairing (already committed) still stands.
+export async function completePairingAndWelcome(
+  payload: StartPayload,
+  options: TelegramCallOptions = {},
+): Promise<PairingResult> {
+  const result = await completePairing(payload);
+  if (result.paired) {
+    await sendViaTelegramApi(payload.chatId, PAIRING_WELCOME_MESSAGE, options).catch(() => null);
+  }
+  return result;
+}
+
 export async function getTelegramStatus(ownerUid: string): Promise<TelegramStatus> {
   if (ownerUid.length === 0) throw new TelegramValidationError("Owner UID is required.");
   const snap = await db.collection(LINKS).doc(ownerUid).get();

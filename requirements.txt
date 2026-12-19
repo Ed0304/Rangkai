@@ -1,0 +1,6 @@
+# Deploy shim for Railway/nixpacks: this repo is a monorepo, and the FastAPI
+# service builds from the repo root so `rangkai-ai` stays importable. This
+# file exists only so the Python provider is auto-detected; all real
+# dependencies live in backend/fastapi/requirements.txt. Local Python
+# development ignores this file (use each component's own requirements).
+-r backend/fastapi/requirements.txt

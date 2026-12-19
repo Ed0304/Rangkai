@@ -96,6 +96,10 @@ export interface StudioStrings {
     retry: string;
     delete: string;
     confirmDelete: string;
+    sendViaTelegram: string;
+    sending: string;
+    sent: string;
+    sendFailed: string;
   };
   live: {
     clipMode: string;
@@ -278,6 +282,10 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       retry: "Try again",
       delete: "Delete",
       confirmDelete: "Delete this message?",
+      sendViaTelegram: "Send to Telegram",
+      sending: "Sending…",
+      sent: "Delivered",
+      sendFailed: "Could not send via Telegram.",
     },
     live: {
       clipMode: "Clip",
@@ -459,6 +467,10 @@ export const STUDIO_STRINGS: Record<Language, StudioStrings> = {
       retry: "Coba lagi",
       delete: "Hapus",
       confirmDelete: "Hapus pesan ini?",
+      sendViaTelegram: "Kirim ke Telegram",
+      sending: "Mengirim…",
+      sent: "Terkirim",
+      sendFailed: "Tidak dapat mengirim via Telegram.",
     },
     live: {
       clipMode: "Klip",

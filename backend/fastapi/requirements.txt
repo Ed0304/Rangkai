@@ -5,6 +5,8 @@ uvicorn
 python-multipart
 torch
 torchvision
-opencv-python
+# Headless OpenCV: the serving path never opens GUI windows, and this
+# avoids the system libGL dependency missing on minimal hosts (Railway).
+opencv-python-headless
 pillow
 numpy
