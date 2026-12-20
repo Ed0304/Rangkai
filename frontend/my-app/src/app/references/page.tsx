@@ -52,6 +52,7 @@ export default function ReferencesPage() {
                   playLabel={strings.play}
                   pauseLabel={strings.pause}
                   seekLabel={strings.seek}
+                  unavailableLabel={strings.unavailable}
                 />
                 <Link
                   href={STUDIO_PATH}

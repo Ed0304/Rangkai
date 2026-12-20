@@ -144,10 +144,15 @@ near 0). To tear down: `.../deleteWebhook`.
 
 ## Known limitations on Railway
 
-- **Reference clips 404.** The WL-BISINDO videos are git-ignored and
-  stay on your machine; the References page lists words but each
-  player fails to load. Either accept it or serve the clips from
-  external storage and point `REFERENCE_VIDEOS_DIR` at them.
+- **Reference clips need hosting.** The WL-BISINDO videos are
+  git-ignored and stay on your machine. To show them: upload the 32
+  `signer5_label*_sample16.mp4` files from
+  `rangkai-ai/dataset/raw/wl-bisindo/` to a Hugging Face dataset repo
+  (same free account as §2; keep exact file names), then set
+  `REFERENCE_VIDEOS_BASE_URL=https://huggingface.co/datasets/<you>/<repo>/resolve/main`
+  on the Express service — it redirects each clip request there.
+  Without it, players show an honest "unavailable" message. Only
+  host these publicly with the signer's consent (identifiable video).
 - **CPU inference is slower** than a CUDA laptop, and the first
   request after a cold start waits for model load (~tens of seconds).
 - **No auto-scaling tuning.** Defaults are fine for a demo; do not

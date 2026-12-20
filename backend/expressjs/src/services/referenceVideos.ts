@@ -2,8 +2,10 @@ import path from "path";
 import { Request, Response } from "express";
 
 // Serves the team member's recorded reference clips (signer 5, one per
-// class) to the public references page. Local dataset files only — this
-// endpoint exists for local/demo use and 404s when a file is absent.
+// class) to the public references page. Two modes: local files by default
+// (404s when a file is absent), or — when REFERENCE_VIDEOS_BASE_URL is set
+// (production, where the git-ignored dataset is absent) — a redirect to the
+// externally hosted clip of the same file name.
 
 export const REFERENCE_SIGNER = 5;
 export const REFERENCE_SAMPLE = 16;
@@ -40,6 +42,13 @@ export function referenceVideoHandler(req: Request, res: Response): void {
   const fileName = referenceVideoFileName(label);
   if (fileName === null) {
     res.status(400).json({ error: "Label must be an integer 0-31." });
+    return;
+  }
+  // Externally hosted clips: redirect (browsers, including video
+  // elements, follow it; Range seeking works when the host supports it).
+  const baseUrl = process.env.REFERENCE_VIDEOS_BASE_URL?.replace(/\/+$/, "");
+  if (baseUrl) {
+    res.redirect(`${baseUrl}/${fileName}`);
     return;
   }
   // sendFile handles Range requests, so browsers can seek the video.

@@ -127,6 +127,7 @@ export interface SiteStrings {
     play: string;
     pause: string;
     seek: string;
+    unavailable: string;
   };
 }
 
@@ -293,6 +294,7 @@ const EN: SiteStrings = {
     play: "Play",
     pause: "Pause",
     seek: "Seek",
+    unavailable: "Reference clip unavailable in this deployment.",
   },
 };
 
@@ -459,6 +461,7 @@ const ID: SiteStrings = {
     play: "Putar",
     pause: "Jeda",
     seek: "Geser",
+    unavailable: "Klip referensi tidak tersedia dalam deployment ini.",
   },
 };
 
